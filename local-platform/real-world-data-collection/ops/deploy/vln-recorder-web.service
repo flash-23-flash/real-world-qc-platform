@@ -1,0 +1,11 @@
+[Unit]
+Description=Ensure VLN recording web UI and external storage (never auto-record)
+After=docker.service
+ConditionPathExists=/home/robot/flash/record
+
+[Service]
+Type=oneshot
+User=xr
+WorkingDirectory=/home/robot/flash
+ExecStart=/bin/bash /home/robot/flash/record
+TimeoutStartSec=60

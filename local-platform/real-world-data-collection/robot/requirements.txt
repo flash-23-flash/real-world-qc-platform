@@ -1,0 +1,6 @@
+minio>=7.2,<8
+paramiko>=3.4,<4
+cryptography>=42,<45
+# The recorder's inspect_bag path imports PyYAML. ROS 2 system environments
+# normally provide it; this venv requirements file does not replace that
+# system overlay. The test-only dependency is listed in requirements-test.txt.

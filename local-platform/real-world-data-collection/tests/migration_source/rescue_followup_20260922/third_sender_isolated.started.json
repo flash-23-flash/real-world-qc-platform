@@ -1,0 +1,9 @@
+{
+  "run_id": "rec_20260922_114527_79abaee5",
+  "pid": 1821495,
+  "log": "/dev/shm/flash_migration_3eff4a5070thirdisolated.log",
+  "prefix": "vln-recordings/migration-rescue/20260922_3eff4a5070third/rec_20260922_114527_79abaee5",
+  "python": "/home/robot/flash/migration_venv_3eff4a5070/bin/python",
+  "reason": "Original sender 1777909 exited before upload: missing certifi.core in the old environment. New isolated environment uses MinIO 7.2.20; no ROS environment modification.",
+  "completion_claimed": false
+}

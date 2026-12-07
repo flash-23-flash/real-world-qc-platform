@@ -1,0 +1,25 @@
+{
+  "automatic_retry_allowed": false,
+  "completed_epoch": 1790055942.446898,
+  "cpfs": {
+    "returncode": 1,
+    "stderr": [],
+    "stdout": [
+      "{\"event\": \"cpfs_verification_failed\", \"error\": \"CPFS entry changed during open\"}"
+    ],
+    "verifier_code_sha256": "91e27f097f19262fcd0e058f840d6c8b82e2540ad1110cda5b92376e9d34c710"
+  },
+  "cpfs_reverified": false,
+  "destination": "/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/realworld_run_20260922_105214_8aa9e716",
+  "error": "canonical CPFS copy is not currently fully verified",
+  "error_type": "DriverError",
+  "mode": "verify_only",
+  "robot": null,
+  "run_id": "realworld_run_20260922_105214_8aa9e716",
+  "schema_version": 1,
+  "source_cleanup_attempted": false,
+  "source_cleanup_state": "not_started",
+  "started_epoch": 1790055940.4106934,
+  "status": "failed",
+  "verification": null
+}

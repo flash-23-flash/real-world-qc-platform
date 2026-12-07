@@ -1,0 +1,9 @@
+{
+  "run_id": "realworld_run_20260922_105214_8aa9e716",
+  "returncode": 0,
+  "stdout": "{\"apply\": true, \"closed\": true, \"destination\": \"/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/realworld_run_20260922_105214_8aa9e716\", \"held_first_bags\": [{\"fd\": 12, \"inode\": 16780163, \"path\": \"/home/robot/flash/recordings_auto/ex001_robot7/2026-09-22/realworld_run_20260922_105214_8aa9e716/raw/bag/bag_0.mcap\"}], \"parent_pid\": 70374, \"parent_signaled\": false, \"pid\": 186276, \"pidfd_available\": true, \"reason\": \"pidfd_exit_observed\", \"recorder\": {\"phase\": \"done\", \"run_id\": \"rec_20260922_114527_79abaee5\", \"session_dir\": \"/home/robot/flash/recordings_auto/ex001_robot7/2026-09-22/rec_20260922_114527_79abaee5\"}, \"run_id\": \"realworld_run_20260922_105214_8aa9e716\", \"signal_sent\": true, \"source_modified\": false, \"status\": \"closed\"}\n",
+  "stderr": "",
+  "proof_audit_status": "verified_only",
+  "close_state": "confirmed",
+  "completed_epoch": 1790059173.124029
+}

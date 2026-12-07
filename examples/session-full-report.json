@@ -1,0 +1,1071 @@
+{
+  "schema_version": "vln-qc-report/1",
+  "session_id": "session",
+  "mode": "full",
+  "created_at": "2026-12-07T05:01:21.650613+00:00",
+  "updated_at": "2026-12-07T05:01:21.750224+00:00",
+  "overall_status": "fail",
+  "status": "fail",
+  "source_fingerprint": "c0a26f9ecd0363510dac83581cea01848249ddd93c6e8e02162a6df4d3090245",
+  "source_episode_sha256": "2671dd7fd6a5d964b02fb807dc71c9a73ced837325ebc3e5d26e1d6129bf1dc4",
+  "size_bytes": 23149,
+  "duration_s": 6.02,
+  "message_count": 524,
+  "checks": [
+    {
+      "name": "mcap_boundary",
+      "status": "pass",
+      "message": "fixture.mcap is closed",
+      "file": "fixture.mcap",
+      "size_bytes": 23149
+    },
+    {
+      "name": "recording_closed",
+      "status": "pass",
+      "message": "recording is closed"
+    },
+    {
+      "name": "metadata",
+      "status": "fail",
+      "message": "missing: started_at",
+      "missing": [
+        "started_at"
+      ]
+    },
+    {
+      "name": "mcap_summary",
+      "status": "pass",
+      "message": "13 topics discovered",
+      "topic_count": 13
+    },
+    {
+      "name": "topic_index",
+      "status": "pass",
+      "message": "replay index available",
+      "topic_count": 13
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera1/usb_cam1/image_raw/image_compressed: sequence monotonic",
+      "topic": "/camera1/usb_cam1/image_raw/image_compressed",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 31
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera3/usb_cam3/image_raw/image_compressed: sequence monotonic",
+      "topic": "/camera3/usb_cam3/image_raw/image_compressed",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 31
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera_chassis_front/color/camera_info: sequence monotonic",
+      "topic": "/camera_chassis_front/color/camera_info",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 1
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera_chassis_front/color/image_raw/compressed: sequence monotonic",
+      "topic": "/camera_chassis_front/color/image_raw/compressed",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 31
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera_chassis_front/depth/camera_info: sequence monotonic",
+      "topic": "/camera_chassis_front/depth/camera_info",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 1
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera_chassis_front/depth/image_raw: sequence monotonic",
+      "topic": "/camera_chassis_front/depth/image_raw",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 31
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera_head_front/color/camera_info: sequence monotonic",
+      "topic": "/camera_head_front/color/camera_info",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 1
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera_head_front/color/image_raw/compressed: sequence monotonic",
+      "topic": "/camera_head_front/color/image_raw/compressed",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 31
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera_head_front/depth/camera_info: sequence monotonic",
+      "topic": "/camera_head_front/depth/camera_info",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 1
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/camera_head_front/depth/image_raw: sequence monotonic",
+      "topic": "/camera_head_front/depth/image_raw",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 31
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/cmd_vel: sequence monotonic",
+      "topic": "/cmd_vel",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 31
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/odom: sequence monotonic",
+      "topic": "/odom",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 302
+    },
+    {
+      "name": "timestamp_sequence",
+      "status": "pass",
+      "message": "/tf_static: sequence monotonic",
+      "topic": "/tf_static",
+      "sampled": false,
+      "timestamp_clock": "bag_log_time",
+      "timestamp_order": "physical_mcap_record_order",
+      "policy_version": "tf-log-reorder-1ms-v1-20261118",
+      "tolerance_ns": 0,
+      "tolerance_ms": 0.0,
+      "max_backstep_ms": 0.0,
+      "nonmonotonic": 0,
+      "duplicate": 0,
+      "tolerated_reorders": 0,
+      "out_of_tolerance": 0,
+      "max_lateness_ns": 0,
+      "checked_messages": 1
+    },
+    {
+      "name": "image_decode_samples",
+      "status": "pass",
+      "message": "0 invalid/undecodable/black-white sampled image frames"
+    },
+    {
+      "name": "timestamp_range",
+      "status": "pass",
+      "message": "duration 6.020s",
+      "duration_s": 6.02
+    },
+    {
+      "name": "source_metadata_stable",
+      "status": "pass",
+      "message": "episode metadata unchanged during scan"
+    },
+    {
+      "name": "source_files_stable",
+      "status": "pass",
+      "message": "MCAP files unchanged during scan"
+    }
+  ],
+  "flags": [],
+  "manual_checks": [
+    {
+      "name": "time_sync",
+      "label": "跨模态时间同步（毫秒级）",
+      "status": "needs_review",
+      "message": "请在时间轴对齐双目/RGB-D/LiDAR/IMU后确认"
+    },
+    {
+      "name": "semantic_alignment",
+      "label": "轨迹与视觉语义对齐",
+      "status": "needs_review",
+      "message": "需人工检查轨迹是否与画面运动一致"
+    },
+    {
+      "name": "collision_and_path",
+      "label": "碰撞、停顿与最短路径",
+      "status": "needs_review",
+      "message": "通过回放及轨迹标注确认"
+    }
+  ],
+  "topic_stats": [
+    {
+      "topic": "/camera1/usb_cam1/image_raw/image_compressed",
+      "type": "sensor_msgs/msg/CompressedImage",
+      "message_count": 31,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "94a31374a7d41ea1",
+      "kind": "image",
+      "first_t": 0.01,
+      "last_t": 6.01,
+      "rate_hz": 5.167
+    },
+    {
+      "topic": "/camera3/usb_cam3/image_raw/image_compressed",
+      "type": "sensor_msgs/msg/CompressedImage",
+      "message_count": 31,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "7374e9df0d4002c9",
+      "kind": "image",
+      "first_t": 0.01,
+      "last_t": 6.01,
+      "rate_hz": 5.167
+    },
+    {
+      "topic": "/camera_chassis_front/color/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "message_count": 1,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "ce6411fd824451fe",
+      "kind": "generic",
+      "first_t": 0.0,
+      "last_t": 0.0
+    },
+    {
+      "topic": "/camera_chassis_front/color/image_raw/compressed",
+      "type": "sensor_msgs/msg/CompressedImage",
+      "message_count": 31,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "b395035dab0f0ff2",
+      "kind": "image",
+      "first_t": 0.01,
+      "last_t": 6.01,
+      "rate_hz": 5.167
+    },
+    {
+      "topic": "/camera_chassis_front/depth/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "message_count": 1,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "f28be2888233d0b1",
+      "kind": "generic",
+      "first_t": 0.0,
+      "last_t": 0.0
+    },
+    {
+      "topic": "/camera_chassis_front/depth/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "message_count": 31,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "ad3d394ab9b8f285",
+      "kind": "depth",
+      "first_t": 0.01,
+      "last_t": 6.01,
+      "rate_hz": 5.167
+    },
+    {
+      "topic": "/camera_head_front/color/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "message_count": 1,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "e721eb59147c6f00",
+      "kind": "generic",
+      "first_t": 0.0,
+      "last_t": 0.0
+    },
+    {
+      "topic": "/camera_head_front/color/image_raw/compressed",
+      "type": "sensor_msgs/msg/CompressedImage",
+      "message_count": 31,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "d40b30537204c75a",
+      "kind": "image",
+      "first_t": 0.01,
+      "last_t": 6.01,
+      "rate_hz": 5.167
+    },
+    {
+      "topic": "/camera_head_front/depth/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "message_count": 1,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "01e443f1a2a0160b",
+      "kind": "generic",
+      "first_t": 0.0,
+      "last_t": 0.0
+    },
+    {
+      "topic": "/camera_head_front/depth/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "message_count": 31,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "552d78afbd8a45ed",
+      "kind": "depth",
+      "first_t": 0.01,
+      "last_t": 6.01,
+      "rate_hz": 5.167
+    },
+    {
+      "topic": "/cmd_vel",
+      "type": "geometry_msgs/msg/Twist",
+      "message_count": 31,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "46ea734e3c403544",
+      "kind": "generic",
+      "first_t": 0.01,
+      "last_t": 6.01,
+      "rate_hz": 5.167
+    },
+    {
+      "topic": "/odom",
+      "type": "nav_msgs/msg/Odometry",
+      "message_count": 302,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "7f34a56bcb64a3f6",
+      "kind": "pose",
+      "first_t": 0.0,
+      "last_t": 6.02,
+      "rate_hz": 50.166
+    },
+    {
+      "topic": "/tf_static",
+      "type": "tf2_msgs/msg/TFMessage",
+      "message_count": 1,
+      "files": [
+        "fixture.mcap"
+      ],
+      "id": "370aef1e1f1e2589",
+      "kind": "tf",
+      "first_t": 0.0,
+      "last_t": 0.0
+    }
+  ],
+  "timestamp_policy": {
+    "version": "tf-log-reorder-1ms-v1-20261118",
+    "tf_reorder_tolerance_ms": 1.0,
+    "comparison": "lateness_from_high_watermark",
+    "scope": "dynamic_tf_only"
+  },
+  "profile": {
+    "name": "vln-default",
+    "required_topics": [],
+    "expected_rates_hz": {},
+    "expected_resolution": {},
+    "scene_manifest": "",
+    "calibration_manifest": "",
+    "annotation_tag_schema": {
+      "version": 1,
+      "fields": [
+        {
+          "key": "trajectory_length",
+          "label": "轨迹长度",
+          "group": "coarse",
+          "input": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "0-5m",
+              "label": "0–5m"
+            },
+            {
+              "value": "5-15m",
+              "label": "5–15m"
+            },
+            {
+              "value": "15-30m",
+              "label": "15–30m"
+            },
+            {
+              "value": "30m+",
+              "label": "30m 及以上"
+            },
+            {
+              "value": "15-30m+",
+              "label": "15m 及以上（历史分档）"
+            }
+          ]
+        },
+        {
+          "key": "trajectory_type",
+          "label": "轨迹类型",
+          "group": "coarse",
+          "input": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "L",
+              "label": "L"
+            },
+            {
+              "value": "U",
+              "label": "U"
+            },
+            {
+              "value": "I",
+              "label": "I"
+            },
+            {
+              "value": "S",
+              "label": "S"
+            },
+            {
+              "value": "complex",
+              "label": "complex"
+            },
+            {
+              "value": "degenerate",
+              "label": "degenerate"
+            }
+          ]
+        },
+        {
+          "key": "turning_level",
+          "label": "转弯程度",
+          "group": "coarse",
+          "input": "text",
+          "required": true,
+          "options": []
+        },
+        {
+          "key": "narrow_passage",
+          "label": "是否为窄道",
+          "group": "coarse",
+          "input": "boolean",
+          "required": false,
+          "options": [
+            {
+              "value": true,
+              "label": "是"
+            },
+            {
+              "value": false,
+              "label": "否"
+            }
+          ],
+          "hint": "机器人左右与障碍物的间隔为 10cm"
+        },
+        {
+          "key": "obstacle_count",
+          "label": "障碍物数量",
+          "group": "coarse",
+          "input": "text",
+          "required": false,
+          "options": []
+        },
+        {
+          "key": "scene_type",
+          "label": "场景类型",
+          "group": "coarse",
+          "input": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "xuehua_7f",
+              "label": "雪花7F"
+            },
+            {
+              "value": "xuehua_9f",
+              "label": "雪花9F"
+            },
+            {
+              "value": "home",
+              "label": "家庭场景"
+            },
+            {
+              "value": "industrial_manufacturing",
+              "label": "工业制造场景"
+            }
+          ]
+        },
+        {
+          "key": "task_label",
+          "label": "任务类型",
+          "group": "coarse",
+          "input": "text",
+          "required": true,
+          "options": []
+        },
+        {
+          "key": "robot_type",
+          "label": "机器人类型",
+          "group": "coarse",
+          "input": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "EX001",
+              "label": "EX001"
+            },
+            {
+              "value": "EX002",
+              "label": "EX002"
+            },
+            {
+              "value": "M20S",
+              "label": "M20S"
+            },
+            {
+              "value": "unknown",
+              "label": "未知"
+            },
+            {
+              "value": "not_applicable",
+              "label": "无本体"
+            }
+          ]
+        },
+        {
+          "key": "difficult_obstacles",
+          "label": "障碍物",
+          "group": "fine",
+          "input": "multiselect",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": "无"
+            },
+            {
+              "value": "glass_door",
+              "label": "玻璃门"
+            },
+            {
+              "value": "reflective_floor",
+              "label": "强反光的地板"
+            },
+            {
+              "value": "low_threshold",
+              "label": "低矮门槛（可通行）"
+            },
+            {
+              "value": "high_threshold",
+              "label": "高门槛（不可通行）"
+            },
+            {
+              "value": "carpet",
+              "label": "地毯"
+            },
+            {
+              "value": "other",
+              "label": "其他"
+            },
+            {
+              "value": "small_scattered",
+              "label": "细小散落物"
+            },
+            {
+              "value": "cables_flat",
+              "label": "线缆与扁平物"
+            },
+            {
+              "value": "shoes_soft",
+              "label": "鞋服与软质物"
+            },
+            {
+              "value": "low_block",
+              "label": "低矮块状物"
+            },
+            {
+              "value": "thin_support",
+              "label": "细杆与支架"
+            },
+            {
+              "value": "fence_screen",
+              "label": "围栏与屏障"
+            },
+            {
+              "value": "upright_block",
+              "label": "立式块状物"
+            },
+            {
+              "value": "plants_irregular",
+              "label": "植株与不规则物"
+            },
+            {
+              "value": "hanging_light",
+              "label": "悬挂灯具"
+            },
+            {
+              "value": "hanging_fabric",
+              "label": "悬垂织物"
+            },
+            {
+              "value": "suspended_object",
+              "label": "悬吊物件"
+            },
+            {
+              "value": "side_projection",
+              "label": "侧向悬挑物"
+            },
+            {
+              "value": "tables",
+              "label": "桌台类"
+            },
+            {
+              "value": "seating",
+              "label": "椅凳沙发类"
+            },
+            {
+              "value": "storage_furniture",
+              "label": "柜架收纳类"
+            },
+            {
+              "value": "beds",
+              "label": "床榻卧具类"
+            },
+            {
+              "value": "doors_structures",
+              "label": "门体与场地结构"
+            },
+            {
+              "value": "large_appliance",
+              "label": "大型家电设备"
+            },
+            {
+              "value": "special_equipment",
+              "label": "专用设备与工具"
+            },
+            {
+              "value": "other_identified",
+              "label": "其他已识别物体"
+            }
+          ],
+          "groups": {
+            "地面低矮障碍物": [
+              "small_scattered",
+              "cables_flat",
+              "shoes_soft",
+              "low_block"
+            ],
+            "立体 / 异构障碍物": [
+              "thin_support",
+              "fence_screen",
+              "upright_block",
+              "plants_irregular"
+            ],
+            "悬空障碍物": [
+              "hanging_light",
+              "hanging_fabric",
+              "suspended_object",
+              "side_projection"
+            ],
+            "家具": [
+              "tables",
+              "seating",
+              "storage_furniture",
+              "beds"
+            ],
+            "其他": [
+              "doors_structures",
+              "large_appliance",
+              "special_equipment",
+              "other_identified"
+            ]
+          },
+          "examples": {
+            "small_scattered": "笔、钥匙、钉子、眼镜",
+            "cables_flat": "地面电缆、插线板、鼠标垫",
+            "shoes_soft": "鞋、拖鞋、垃圾袋、毛绒玩具",
+            "low_block": "纸箱、瓶罐、宠物食盆、低矮盆栽",
+            "thin_support": "三脚架、灯架、立式风扇、独立衣帽架",
+            "fence_screen": "金属围栏、隔离栏、屏风、婴儿围栏",
+            "upright_block": "灭火器、丙烷罐、立式吸尘器",
+            "plants_irregular": "大型盆栽、龟背竹、枝叶外伸的绿植",
+            "hanging_light": "吊灯、悬挂式灯罩",
+            "hanging_fabric": "悬挂窗帘、垂落布料、悬挂衣物",
+            "suspended_object": "从上方悬吊的吊篮椅、吊挂装饰物",
+            "side_projection": "壁挂灯、向通道突出且底部悬空的壁挂物",
+            "tables": "餐桌、书桌、茶几、熨衣板",
+            "seating": "椅子、凳子、沙发、落地支架式吊篮椅",
+            "storage_furniture": "衣柜、橱柜、书架、鞋架、收纳货架",
+            "beds": "床、双层床、床架、床垫",
+            "doors_structures": "门、门框、独立楼梯",
+            "large_appliance": "冰箱、洗衣机、洗碗机",
+            "special_equipment": "机械夹爪、专用测试装置",
+            "other_identified": "能够确认身份，但不属于以上类别的物体"
+          },
+          "exclusive_value": "none",
+          "custom_value": "other",
+          "custom_key": "difficult_obstacles_other"
+        },
+        {
+          "key": "lighting",
+          "label": "光照",
+          "group": "fine",
+          "input": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "natural",
+              "label": "自然光"
+            },
+            {
+              "value": "artificial",
+              "label": "灯光"
+            },
+            {
+              "value": "mixed",
+              "label": "混合"
+            }
+          ]
+        },
+        {
+          "key": "brightness",
+          "label": "亮度",
+          "group": "fine",
+          "input": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "strong",
+              "label": "强（亮）"
+            },
+            {
+              "value": "medium",
+              "label": "中（正常）"
+            },
+            {
+              "value": "weak",
+              "label": "弱（暗）"
+            },
+            {
+              "value": "mixed_reflection",
+              "label": "存在镜面反射的混合亮度"
+            }
+          ]
+        },
+        {
+          "key": "cross_room",
+          "label": "是否跨房间",
+          "group": "fine",
+          "input": "boolean",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": "是"
+            },
+            {
+              "value": false,
+              "label": "否"
+            }
+          ]
+        },
+        {
+          "key": "occlusion",
+          "label": "视线是否遮挡（拿物体）",
+          "group": "fine",
+          "input": "boolean",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": "是"
+            },
+            {
+              "value": false,
+              "label": "否"
+            }
+          ]
+        }
+      ]
+    },
+    "shared_tag_schema": {
+      "version": 1,
+      "adapter_version": "real-qc.shared.v1",
+      "dimensions": [
+        "scene_asset",
+        "task_type",
+        "robot_type",
+        "platform_source",
+        "data_quality",
+        "real_data_type",
+        "static_obstacle",
+        "dynamic_obstacle",
+        "trajectory_type",
+        "path_length_bucket",
+        "turn_severity",
+        "is_narrow_corridor",
+        "3d_obstacle",
+        "目标类型"
+      ],
+      "scenes": {
+        "居住生活场景": [
+          "普通住宅",
+          "住宅附属空间"
+        ],
+        "城市户外场景": [
+          "城市道路",
+          "人行空间",
+          "城市广场",
+          "城市公园",
+          "居住社区",
+          "城市公共空间"
+        ],
+        "工业制造场景": [
+          "制造工厂",
+          "仓储物流空间"
+        ],
+        "商业零售场景": [
+          "大型商场",
+          "专业零售",
+          "商业公共空间"
+        ],
+        "教育文化场景": [
+          "学校",
+          "展览馆",
+          "文化中心",
+          "培训机构"
+        ],
+        "办公商务场景": [
+          "办公空间",
+          "企业公共空间",
+          "商务园区"
+        ],
+        "医疗健康场景": [
+          "综合医院",
+          "养老机构"
+        ],
+        "交通枢纽场景": [
+          "机场",
+          "火车站",
+          "地铁站",
+          "汽车客运站",
+          "停车场",
+          "交通连接空间",
+          "城市交通设施"
+        ],
+        "服务场景": [
+          "生活服务"
+        ],
+        "体育娱乐休闲场景": [
+          "体育场馆",
+          "健身空间",
+          "游泳设施",
+          "娱乐空间",
+          "演出空间",
+          "休闲空间"
+        ],
+        "特殊及受限场景": [
+          "实验室",
+          "建筑施工",
+          "能源/市政设施"
+        ]
+      },
+      "options": {
+        "task_type": [
+          "pointnav",
+          "objectnav",
+          "instructionsfollow",
+          "loco-manipulation"
+        ],
+        "robot_type": [
+          "EX001",
+          "EX002",
+          "M20S",
+          "unknown",
+          "not_applicable"
+        ],
+        "platform_source": [
+          "teleop",
+          "bodyless",
+          "unknown"
+        ],
+        "data_quality": [
+          "normal",
+          "flawed",
+          "discard",
+          "unknown"
+        ],
+        "real_data_type": [
+          "normal",
+          "dagger",
+          "test",
+          "unknown"
+        ],
+        "interaction_modes": [
+          "static",
+          "crossing",
+          "meeting",
+          "overtaking",
+          "waiting",
+          "nudge"
+        ],
+        "interaction_subtypes": {
+          "pedestrian": [
+            "adult",
+            "child",
+            "elderly_with_cane"
+          ],
+          "animal": [
+            "dog",
+            "cat"
+          ]
+        }
+      }
+    }
+  },
+  "raw_read_only": true,
+  "scan_job_id": "37743750f2be4087825110f257baf1b1",
+  "report_revision": "0546e7b5df4c4b49b9d7ddfddfe8f8fa"
+}

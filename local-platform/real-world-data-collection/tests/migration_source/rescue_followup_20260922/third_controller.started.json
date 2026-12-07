@@ -1,0 +1,10 @@
+{
+  "pid": 37296,
+  "epoch": 1790059722.828948,
+  "run_id": "rec_20260922_114527_79abaee5",
+  "guard_hashes": {
+    "verify_and_reclaim_session.py": "8faa4454da904d4ed9433255e7ad9183bb342d33bba3c70ee25b0878f01c7fde",
+    "verify_cpfs_session_copy.py": "114d282e5da75d333ff678f82aaace9f43d38c32e10ea35b4ea90768ae30f153",
+    "reclaim_verified_source.py": "32906186b767e7b4fb37a50d1a0784615ce85c4eec7865d57824541d69822045"
+  }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=VLN read-only recording replay
+After=network.target
+
+[Service]
+Type=simple
+User=vln-qc
+WorkingDirectory=/opt/real-world-data-collection
+Environment=VLN_READ_ONLY_REPLAY_PORT=8095
+Environment=PYTHONPATH=/opt/real-world-data-collection/services/qc/backend:/opt/real-world-data-collection/services/qc/converter:/opt/real-world-data-collection/services/qc/publication
+EnvironmentFile=/etc/vln-qc.env
+ExecStart=/opt/real-world-data-collection/.venv-qc/bin/python services/qc/backend/timeline_server.py --entry data.html --root ${VLN_RECORDINGS_ROOT} --cache ${VLN_TIMELINE_CACHE} --static services/qc/web/replay --port ${VLN_READ_ONLY_REPLAY_PORT}
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

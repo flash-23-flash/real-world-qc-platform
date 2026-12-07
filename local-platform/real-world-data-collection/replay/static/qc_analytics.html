@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>质检数据分析 · 真机数据质检</title>
+  <link rel="stylesheet" href="/qc_analytics.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><h1>真机数据质检 · 数据分析</h1><p>按录制日期汇总采集、标注、质检与转换进度</p></div>
+    <nav><a href="/">返回质检面板</a><button id="refresh">刷新</button></nav>
+  </header>
+  <main>
+    <section class="filters panel">
+      <label>开始日期<input id="start" type="date"></label>
+      <label>结束日期<input id="end" type="date"></label>
+      <button id="apply" class="primary">应用筛选</button>
+      <span id="state" class="muted" role="status">正在加载…</span>
+    </section>
+    <section id="cards" class="cards" aria-live="polite"></section>
+    <section class="grid-two">
+      <article class="panel"><h2>质量结论</h2><div id="quality" class="bars empty">暂无数据</div></article>
+      <article class="panel"><h2>任务类型分布</h2><div id="tasks" class="bars empty">暂无数据</div></article>
+    </section>
+    <section class="grid-two">
+      <article class="panel"><h2>质检失败原因</h2><div id="failures" class="bars empty">暂无失败记录</div></article>
+      <article class="panel"><h2>物体导航类别</h2><div id="categories" class="bars empty">暂无类别标注</div></article>
+    </section>
+    <section class="panel"><h2>每日新增与处理趋势</h2><div id="daily" class="daily empty">暂无数据</div></section>
+    <section class="panel timeline-panel">
+      <div class="section-heading"><div><h2>每日 Episode 时间分布</h2><p class="section-note">按原始录制时间（北京时间）和录制时长展示当天各 Episode 的执行与空闲间隔</p></div><label class="timeline-date-label">查看日期<select id="timelineDate" aria-label="选择时间轴日期"></select></label></div>
+      <div id="timelineSummary" class="timeline-summary"></div>
+      <div class="timeline-legend" aria-label="质检状态图例"><span><i class="legend-dot pass"></i>质检通过</span><span><i class="legend-dot fail"></i>质检未通过</span><span><i class="legend-dot pending"></i>待质检</span><span><i class="legend-dot unknown"></i>其他</span></div>
+      <div id="episodeTimeline" class="episode-timeline empty">暂无可用的精确录制时间</div>
+      <div id="timelineRecords" class="timeline-records"></div>
+    </section>
+    <section class="panel"><h2>相关文档</h2><div class="docs">
+      <div><strong>质检与数据分析总索引</strong><code>QC_DATA_DOCUMENT_INDEX_zh.md</code></div>
+      <div><strong>质检快速说明</strong><code>QC_QUICKSTART_zh.md</code></div>
+      <div><strong>MCAP → Episode</strong><code>MCAP_TO_EPISODE_zh.md</code></div>
+      <div><strong>InternNav 数据契约</strong><code>internnav_contract.py</code></div>
+      <div><strong>当前转换结果索引</strong><code>/opt/vln-data/SHARE/flash/vln-episodes/ready.json</code></div>
+    </div></section>
+    <section class="panel"><h2>录制明细</h2><div id="records" class="table-wrap empty">暂无数据</div></section>
+  </main>
+  <script src="/qc_analytics.js"></script>
+</body>
+</html>

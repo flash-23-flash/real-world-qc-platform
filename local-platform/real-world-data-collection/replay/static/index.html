@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>VLN 真机回放</title>
+<style>
+:root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;font-synthesis:none;color:#24343e;background:#f2f5f7;--accent:#087f78;--accent-soft:#e9f6f3;--ink:#192d36;--muted:#677985;--line:#e3e9ed;--radius:18px;--shadow:0 6px 28px #22394705}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select,summary{cursor:pointer}button{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:9px 13px;transition:background .16s,border-color .16s}button:hover{background:#f0f7f5;border-color:#a9cfc6}button:disabled{opacity:.55;cursor:wait}a{color:var(--accent);text-underline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2a9f93;outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.7px;line-height:1.3}h2{font-size:19px}h3{font-size:14px}small,.muted{color:var(--muted)}.mono{font-family:"Cascadia Code",Consolas,"SFMono-Regular",monospace}.muted{font-size:12px;line-height:1.8}.wrap{max-width:1580px;margin:auto;padding:0 36px}
+.topbar{background:#fff;border-bottom:1px solid var(--line)}.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:20px;padding-bottom:20px}.brand{display:flex;align-items:center;gap:14px;min-width:0}.brand-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#123b40;color:#bcece1;flex:none}.brand-mark svg{width:29px;height:29px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:700;margin-bottom:5px}.subtitle{font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px}.topbar-meta{display:flex;align-items:center;gap:18px}.read-only{border-right:1px solid var(--line);padding-right:18px;font-size:11px;color:var(--muted)}.connection{display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:12px;color:#546d72}.dot{width:7px;height:7px;border-radius:50%;background:#98a9ac;flex:none}.connection[data-state="ready"] .dot{background:#0d9780;box-shadow:0 0 0 4px #0d978012}.connection[data-state="error"] .dot{background:#c4574b}.overview{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:27px 0 23px}.overview-copy h2{font-size:19px;letter-spacing:-.4px}.overview-copy p{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}.overview-metrics{display:flex;align-items:center;gap:30px;margin:0}.overview-metrics>div{min-width:92px;padding-left:26px;border-left:1px solid #dbe4e8}.overview-metrics dt{font-size:11px;color:var(--muted);margin-bottom:7px}.overview-metrics dd{font-size:23px;font-weight:650;letter-spacing:-.7px;margin:0;font-variant-numeric:tabular-nums;color:var(--ink)}.overview-metrics dd small{font-size:12px;letter-spacing:0;font-weight:400;margin-left:4px}
+.pipeline{margin:0 0 22px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.pipeline>summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:15px 20px;list-style:none}.pipeline>summary::-webkit-details-marker{display:none}.pipeline>summary::after{content:"⌄";color:#71838d;font-size:18px;transition:transform .16s}.pipeline[open]>summary::after{transform:rotate(180deg)}.pipeline-label{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:12px;font-weight:650;color:var(--ink)}.pipeline-label svg{width:17px;height:17px;color:var(--accent)}.pipeline-label small{font-weight:400;font-size:11px;color:var(--muted);margin-left:4px}.pipeline-status{flex:1;display:flex;justify-content:flex-end;align-items:center;gap:9px;font-size:11px;color:var(--muted);line-height:1.7;min-width:0}.status-chip{font-size:11px;font-weight:500;color:#147667;background:#eaf6f1;padding:3px 9px;border-radius:20px;white-space:nowrap}.status-chip[data-state="error"]{background:#fff0e9;color:#ac503a}.pipeline-content{padding:0 20px 16px}.pipeline ol{list-style:none;padding:16px 0;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;border-top:1px solid var(--line)}.pipeline li{position:relative;display:flex;gap:9px;align-items:flex-start;padding:12px 9px;background:#f7f9fa;border:1px solid #ebf0f2;border-radius:9px;min-width:0}.pipeline li:not(:last-child)::after{content:"→";position:absolute;right:-18px;top:20px;color:#9aafb3}.pipeline .step{font:600 10px/1.9 Consolas,monospace;color:#709599}.pipeline strong{display:block;font-size:11px;font-weight:600;line-height:1.7}.pipeline small{display:block;font-size:11px;margin-top:3px;line-height:1.6}.pipeline li:last-child{background:var(--accent-soft);border-color:#cde6de}.pipeline-note{font-size:11px;line-height:1.8;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:292px minmax(0,1fr);gap:22px;align-items:start;padding-bottom:30px}.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}.library{position:sticky;top:22px}.sidebar-head{padding:21px 18px 18px;background:linear-gradient(130deg,#173c44,#20343e);color:white}.section-line{display:flex;align-items:center;justify-content:space-between;gap:12px}.section-line p{font-size:12px;color:var(--muted)}.sidebar-head h2{font-size:15px;font-weight:600}.library-kicker{font:500 9px/1.5 Consolas,monospace;letter-spacing:2px;color:#9ec0c3;margin-bottom:8px}.count{display:inline-flex;align-items:center;justify-content:center;min-width:23px;font-size:11px;color:#d3e9e5;background:#ffffff16;border:1px solid #ffffff12;padding:2px 6px;border-radius:6px;margin-left:5px;font-weight:500}.refresh{font-size:11px;padding:5px 10px;background:#ffffff0c;border-color:#ffffff29;color:#d8e9e6}.refresh:hover{background:#ffffff21;border-color:#ffffff60}.search-wrap{position:relative;margin-top:19px}.search-wrap svg{position:absolute;left:12px;top:12px;width:16px;height:16px;stroke:#a3bcc2;pointer-events:none}.search{display:block;width:100%;border:1px solid #ffffff28;border-radius:9px;padding:11px 12px 11px 36px;font-size:12px;background:#0c263852;color:#fff;min-width:0}.search::placeholder{color:#b7ccd0}.library-caption{display:flex;justify-content:space-between;gap:10px;padding:16px 18px 6px;font-size:10px;color:var(--muted)}.runs{list-style:none;margin:0;padding:8px;max-height:620px;overflow:auto;scrollbar-width:thin}.run{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:11px;padding:14px 12px;margin-bottom:5px;position:relative;min-width:0}.run:hover{background:#f6f8fa}.run.selected{background:#eef8f4;border-color:#c9e6dc}.run.selected::before{content:"";position:absolute;top:18px;bottom:18px;left:-1px;width:3px;background:#078577;border-radius:4px}.run-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.run-date{font-size:11px;color:#536e75;font-variant-numeric:tabular-nums}.run-type{font-size:9px;font-weight:550;color:#506b77;background:#edf1f5;padding:3px 6px;border-radius:5px}.run-title{font-size:13px;line-height:1.6;font-weight:600;display:block;color:#233a43;overflow-wrap:anywhere}.run-id{display:block;font:10px/1.6 Consolas,"SFMono-Regular",monospace;color:#7e9099;overflow-wrap:anywhere;margin-top:4px}.run-meta{display:block;font-size:10px;color:var(--muted);margin:8px 0;line-height:1.6}.run-instruction{font-size:11px;line-height:1.7;color:#5a727b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 10px}.run-footer{display:flex;align-items:center;justify-content:space-between;gap:6px}.run-ready{font-size:10px;color:#167565;display:inline-flex;align-items:center;gap:5px}.run-ready::before{content:"";width:5px;height:5px;background:currentColor;border-radius:50%}.run-ready.pending{color:#9b723a}.badge{display:inline-flex;align-items:center;border-radius:6px;padding:4px 7px;font-size:10px;line-height:1.4;background:#f1f4f6;color:#6d7b86;white-space:nowrap;font-weight:500}.badge.ok{color:#18715b;background:#e4f3ea}.badge.bad{color:#ab4a40;background:#fff0ec}.sidebar-foot{border-top:1px solid var(--line);padding:14px 18px;font-size:10px;line-height:1.7;color:var(--muted);background:#fafbfc}.root-path{overflow-wrap:anywhere;margin-top:7px;font-size:10px;color:#84969f}
+.detail{min-width:0}.detail-head{padding:24px 26px 20px}.detail-kicker{display:flex;align-items:center;gap:8px;font:600 10px/1.5 Consolas,monospace;letter-spacing:1.5px;color:#719092;margin-bottom:10px}.detail-kicker::before{content:"";width:6px;height:6px;border-radius:2px;background:#16887b}.detail-title{display:flex;justify-content:space-between;gap:16px;align-items:center}.detail-title h2{font-size:21px;line-height:1.5;letter-spacing:-.5px;overflow-wrap:anywhere}.detail-id{font-size:10px;line-height:1.7;color:#7b8d98;margin-top:5px;overflow-wrap:anywhere}.detail-meta{margin-top:10px;font-size:11px;color:#6a818d;line-height:1.8;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:7px}.detail-meta span{background:#f3f6f8;border-radius:6px;padding:4px 9px}.instruction{margin-top:15px;padding:11px 13px;border:1px solid #e3eee9;border-left:3px solid #79b7a4;border-radius:0 8px 8px 0;background:#f8fbfa;font-size:12px;line-height:1.8;color:#4f6870;white-space:pre-wrap;overflow-wrap:anywhere}
+.video-area{padding:0 26px 24px}.video-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;font-size:12px}.video-heading strong{font-weight:600}.video-heading span{color:var(--muted);font-size:10px}.player{position:relative;background:#101d25;border-radius:13px;overflow:hidden;min-height:190px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px #1228310c}.player video{display:block;width:100%;max-height:480px;aspect-ratio:16/9;background:#101d25;object-fit:contain}.player-caption{padding:30px;color:#bfd0d6;line-height:1.9;text-align:center;font-size:13px}.video-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0}.video-source{font-size:11px;color:#647b87;max-width:100%;min-width:0;display:flex;align-items:center;gap:10px}.video-source select{max-width:100%;min-width:0;font-size:12px;font-weight:500}.rate-control{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}select{font-size:11px;padding:8px 10px;border:1px solid #dce5e9;border-radius:8px;background:#fff;color:#38515e;min-width:0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}.stat{background:#f6f8fa;border:1px solid #ebf0f3;border-radius:10px;padding:14px}.stat:first-child{background:#edf7f3;border-color:#d8eae2}.stat dt{font-size:10px;color:var(--muted);margin-bottom:8px}.stat dd{margin:0;font-size:20px;font-weight:600;letter-spacing:-.6px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#223a45}.stat:first-child dd{color:#127866}.stat dd.unavailable{font-size:13px;font-weight:400;letter-spacing:0}.timing-note{margin:10px 0 0;font-size:11px;line-height:1.8;color:#738691;overflow-wrap:anywhere}.playback-notes{margin-top:12px;border:1px solid #e7edef;border-radius:9px;padding:10px 12px;background:#fafcfc}.playback-notes summary{font-size:11px;font-weight:500;color:#5e7b7e;list-style-position:inside}.playback-notes .timing-note{margin-top:9px}.notice{margin:12px 0;padding:11px 13px;border:1px solid #eadfc8;border-radius:9px;background:#fffcf5;color:#826939;font-size:11px;line-height:1.8;overflow-wrap:anywhere}.notice.error{border-color:#efcec6;background:#fff6f3;color:#a34b40}.notice button{font-size:12px;margin-left:8px;padding:4px 9px}.downloads{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;font-size:11px}.downloads a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:7px 10px;border-radius:7px;border:1px solid #d9e8e2;background:#fff;color:#287865}.downloads a::before{content:"↓";font-size:14px}.downloads a:hover{background:#eef7f3;border-color:#add2c3}
+.multimodal{padding:22px 26px 26px;border-top:1px solid var(--line);background:#fbfcfd}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}.section-heading h3{font-size:15px}.section-heading small{font-size:10px;color:var(--muted)}.timeline{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:15px 0 10px;font-size:11px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:10px}.timeline span{font-variant-numeric:tabular-nums;font-family:Consolas,monospace;color:#48716d;min-width:136px}.timeline input{flex:1;min-width:130px;accent-color:#0d8a7a;height:5px;cursor:pointer}.timeline-note{margin-bottom:16px;font-size:11px}.modality-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.modality{border:1px solid var(--line);border-radius:12px;padding:17px;min-width:0;background:#fff;box-shadow:0 2px 6px #172c3603}.modality-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.modality h3{font-size:12px;line-height:1.7}.modality-tag{font:10px/1.5 Consolas,monospace;color:#70858f;border:1px solid #e6ecee;background:#fafcfc;border-radius:5px;padding:3px 6px;white-space:nowrap}.modality .controls{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}.modality select{max-width:100%;flex:1}.plot{width:100%;height:214px;display:block;background-color:#f6f9fa;background-image:linear-gradient(#e9eef150 1px,transparent 1px),linear-gradient(90deg,#e9eef150 1px,transparent 1px);background-size:24px 24px;border-radius:8px;border:1px solid #eaf0f2}.plot text{font:11px "Segoe UI",sans-serif;fill:#788d98}.plot polyline{fill:none;stroke:#108c7e;stroke-width:2;stroke-linejoin:round}.modality[data-kind="joints"] .plot polyline{stroke:#607fbb}.plot .cursor{fill:#eea547;stroke:#fff;stroke-width:2}.joint-table{max-height:220px;overflow:auto;scrollbar-width:thin;margin:8px 0}.joint-table th{position:sticky;top:0;background:#f5f8fa}.modality>a{font-size:10px;display:inline-block;margin-top:9px;text-decoration:none}.modality>a::after{content:" ↗";color:#8ca2a4}.sample-note{font-size:10px;line-height:1.8;color:#7a8c97;margin-top:7px;overflow-wrap:anywhere}.modality pre{max-height:180px;font-size:10px;background:#f8fafb;border-color:#e7edf0}.modality-wide{grid-column:1/-1}.status-toast{padding:11px 16px;border-bottom:1px solid #cce6dc;background:#eaf7f0;color:#166d59;font-size:11px;line-height:1.8}
+.technical{border-top:1px solid var(--line)}.technical>summary{padding:18px 26px;font-size:12px;font-weight:550;color:#526b79;list-style-position:inside;background:#fff}.technical[open]>summary{border-bottom:1px solid var(--line)}.technical-content{padding:20px 26px}.metadata-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:0 0 22px}.metadata-grid dt{font-size:10px;color:var(--muted);margin-bottom:6px}.metadata-grid dd{font-size:11px;line-height:1.8;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.technical h3{margin:21px 0 10px;font-size:12px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #edf1f3;font-size:10px;vertical-align:top}th{font-weight:500;color:#738794}td:first-child{max-width:360px;overflow-wrap:anywhere}td:last-child{white-space:nowrap}tbody tr:hover{background:#f7faf9}pre{background:#f6f8fa;border:1px solid #e4ebef;border-radius:8px;padding:12px;font:11px/1.9 Consolas,monospace;max-height:290px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.empty{padding:64px 24px;text-align:center;color:var(--muted);font-size:12px;line-height:2}.empty strong{display:block;font-size:18px;color:#385056;margin-bottom:9px}.empty button{margin-top:16px}.list-empty{padding:28px 14px;font-size:12px;line-height:1.8;color:var(--muted)}.list-error{padding:12px 16px;margin:0;border:0;border-radius:0;border-bottom:1px solid #efccc7}.footer{display:flex;justify-content:space-between;gap:12px;padding:0 0 26px;font-size:10px;color:#81939f}.footer strong{color:#5b767d;font-weight:500}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+@media(min-width:1700px){.player video{max-height:540px}}
+@media(max-width:1200px){.wrap{padding:0 24px}.workspace{grid-template-columns:254px minmax(0,1fr);gap:18px}.overview-metrics{gap:20px}.overview-metrics>div{padding-left:20px;min-width:85px}.detail-head{padding:22px}.video-area{padding:0 22px 22px}.multimodal{padding:20px 22px}.modality-grid{gap:12px}.modality{padding:13px}.stat{padding:12px 10px}.stat dd{font-size:18px}.pipeline ol{gap:16px}.pipeline li{gap:5px;padding:10px 6px}.pipeline li:not(:last-child)::after{right:-14px}}
+@media(max-width:1050px){.workspace{grid-template-columns:232px minmax(0,1fr);gap:16px}.overview-copy p{max-width:240px}.overview-metrics{gap:16px}.overview-metrics>div{min-width:75px;padding-left:16px}.modality-grid{grid-template-columns:1fr}.modality-wide{grid-column:auto}.detail-title h2{font-size:18px}.stats{gap:6px}.stat dd{font-size:16px}.pipeline-status{justify-content:flex-start;flex-wrap:wrap;gap:5px 9px}.pipeline-label small{display:none}.topbar-meta .read-only{display:none}.run{padding:12px 10px}.sidebar-head{padding:18px 14px}.plot{height:225px}}
+@media(max-width:820px){.wrap{padding:0 20px}.workspace{grid-template-columns:1fr;gap:18px}.library{position:static}.sidebar-head{padding:17px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;align-items:center}.library-kicker{display:none}.search-wrap{margin:0}.runs{max-height:246px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.run{height:100%;margin:0}.library-caption{padding-top:12px}.sidebar-foot{display:none}.overview{gap:18px}.overview-copy h2{font-size:16px}.overview-copy p{max-width:260px}.overview-metrics{gap:13px}.overview-metrics>div{padding-left:13px;min-width:67px}.overview-metrics dd{font-size:21px}.pipeline ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px}.pipeline li:nth-child(3)::after{display:none}.pipeline li:not(:last-child)::after{right:-18px}.pipeline li{padding:10px}.pipeline>summary{gap:14px}.pipeline-status #pipeline-state{display:none}.modality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player video{max-height:430px}.detail-title h2{font-size:21px}}
+@media(max-width:580px){.wrap{padding:0 14px}.topbar .wrap{padding-top:17px;padding-bottom:17px;gap:8px;align-items:flex-start}.brand{gap:10px}.brand-mark{width:38px;height:38px;border-radius:11px}.brand-mark svg{width:25px;height:25px}h1{font-size:19px}.eyebrow{font-size:8px;margin-bottom:5px}.topbar-meta{padding-top:4px}.connection{font-size:10px;gap:6px}.connection-text-short{display:none}.overview{display:block;padding:22px 0 19px}.overview-copy h2{font-size:17px}.overview-copy p{font-size:11px;max-width:none;margin-top:6px}.overview-metrics{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.overview-metrics>div{padding-left:14px;min-width:0}.overview-metrics>div:first-child{border-left:0;padding-left:0}.overview-metrics dt{font-size:10px}.overview-metrics dd{font-size:21px}.pipeline{margin-bottom:16px;border-radius:11px}.pipeline>summary{padding:12px 13px;gap:10px}.pipeline-label{gap:7px;font-size:11px}.pipeline-status{justify-content:flex-end}.pipeline-label small{display:none}.pipeline-content{padding:0 13px 12px}.pipeline ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}.pipeline li:nth-child(3)::after{display:block}.pipeline li:nth-child(even)::after{display:none}.pipeline-note{font-size:10px}.panel{border-radius:14px}.sidebar-head{grid-template-columns:1fr;gap:13px;padding:16px}.search{padding-top:10px;padding-bottom:10px}.runs{grid-template-columns:1fr;max-height:223px}.run{padding:12px}.run-id{font-size:9px}.run-topline{margin-bottom:7px}.run-instruction{-webkit-line-clamp:1;margin:5px 0 8px}.detail-head{padding:19px 16px 17px}.detail-title{align-items:flex-start;gap:9px}.detail-title h2{font-size:18px}.detail-kicker{font-size:9px}.detail-meta{font-size:10px;gap:5px}.detail-meta span{padding:4px 7px}.detail-id{font-size:9px}.instruction{font-size:11px;padding:10px}.video-area{padding:0 16px 19px}.player{min-height:160px;border-radius:10px}.video-toolbar{gap:12px;padding:12px 0}.video-source{width:100%;font-size:11px}.video-source select{flex:1;font-size:11px}.rate-control{margin-left:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat dd{font-size:20px}.downloads{font-size:10px}.downloads a{padding:8px}.multimodal{padding:18px 16px}.section-heading small{display:none}.section-heading h3{font-size:14px}.timeline{padding:12px;gap:13px}.timeline input{min-width:100%;flex-basis:100%}.timeline-note{font-size:10px}.modality-grid{grid-template-columns:1fr;gap:12px}.modality{padding:14px}.modality h3{font-size:12px}.plot{height:220px}.technical>summary{padding:16px}.technical-content{padding:16px}.metadata-grid{grid-template-columns:1fr}.footer{font-size:9px;flex-direction:column;align-items:center;gap:7px}.pipeline-status .status-chip{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+.run-id{font-size:12px}.downloads a{max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+</style>
+<style>.platform-banner{display:flex;align-items:center;gap:12px;padding:9px 36px;background:#173c44;color:#d9efea;font-size:12px}.platform-banner span{color:#a6c7c4}.platform-banner a{margin-left:auto;color:#bcece1;text-decoration:none;border:1px solid #5a8f88;border-radius:999px;padding:4px 10px}.platform-banner a:hover{background:#26545b}</style>
+</head>
+<body>
+<div class="platform-banner" role="note"><strong>真机数据回放平台</strong><span>只读查看 CPFS 归档、视频、话题和轨迹</span><a href="http://127.0.0.1:8094/qc.html">切换到质检平台</a></div>
+<header class="topbar"><div class="wrap">
+<div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 23.5V8.5L16 4l10 4.5v15L16 28 6 23.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m10 15 4 4 8-8M16 4v15M6 23.5l10-4.5 10 4.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="eyebrow">REAL-WORLD / VLN</div><h1>真机数据回放</h1><p class="subtitle">从机器人采集，到本机浏览器查看。</p></div></div>
+<div class="topbar-meta"><a class="read-only" href="http://127.0.0.1:8094/qc.html" title="完整性检查、任务分段、质量结论与版本归档">进入质检平台 ↗</a><div class="connection" id="connection" data-state="loading" role="status"><span class="dot" aria-hidden="true"></span><span id="connection-text">连接回放服务…</span></div></div>
+</div></header>
+<div class="wrap">
+<section class="overview"><div class="overview-copy"><h2>记录库 · 多模态巡检</h2><p>快速浏览相机画面，并把轨迹、关节反馈与录制时刻对齐。</p></div><dl class="overview-metrics" aria-label="回放工作台说明"><div><dt>数据模式</dt><dd>录后<small>回放</small></dd></div><div><dt>访问方式</dt><dd>只读<small>SSH</small></dd></div><div><dt>更新周期</dt><dd>8<small>秒</small></dd></div></dl></section>
+<details class="pipeline" aria-labelledby="pipeline-title" open>
+<summary><span class="pipeline-label"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6"/></svg><span id="pipeline-title">数据怎样到达这里</span><small>录制完成 → 后台同步 → 网页回放</small></span><span class="pipeline-status"><span class="status-chip">端到端校验</span><span id="pipeline-state">正在读取后台状态…</span></span></summary>
+<div class="pipeline-content">
+<ol>
+<li><span class="step">01</span><div><strong>机器人 ROS 数据</strong><small>多相机 / 位姿 / 关节</small></div></li>
+<li><span class="step">02</span><div><strong>录包与导出</strong><small>视频 / 任务元数据</small></div></li>
+<li><span class="step">03</span><div><strong>MinIO</strong><small>上传记录产物</small></div></li>
+<li><span class="step">04</span><div><strong>CPFS 校验</strong><small>文件校验 / 完成标记</small></div></li>
+<li><span class="step">05</span><div><strong>回放服务</strong><small>只读索引 / SSH 隧道</small></div></li>
+<li><span class="step">06</span><div><strong>本机浏览器</strong><small>按需播放 / 查看文件</small></div></li>
+</ol>
+<p class="pipeline-note">录制结束后，由后台任务同步、校验并生成回放。列表每 8 秒检查一次，只展示带 <span class="mono">_SUCCESS + CPFS_READY</span> 的完成包；生成中的视频会标记为处理中。这是录后回放，不是实时直播。</p>
+</div></details>
+<main class="workspace">
+<aside class="panel library" aria-labelledby="runs-title">
+<div class="sidebar-head"><div class="library-kicker">RECORDINGS / LIBRARY</div><div class="section-line"><h2 id="runs-title">回放记录 <span class="count" id="run-count">—</span></h2><button class="refresh" id="refresh" type="button">刷新</button></div><label class="sr-only" for="q">搜索记录、机器人或指令</label><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input class="search" id="q" type="search" placeholder="搜索记录、机器人或指令" autocomplete="off"></div><label class="sr-only" for="robot-filter">筛选机器人</label><select id="robot-filter" aria-label="筛选机器人"><option value="">全部机器人</option></select></div>
+<div id="list-error" class="notice error list-error" role="alert" hidden></div>
+<div id="new-runs" class="status-toast" role="status" hidden></div>
+<div class="library-caption"><span>最近记录</span><span>点击查看详情</span></div>
+<ul class="runs" id="runs" aria-label="记录列表"><li class="list-empty">正在读取记录…</li></ul>
+<div class="sidebar-foot">当前数据目录 · 只读<div id="root-path" class="root-path mono">等待服务返回…</div></div>
+</aside>
+<section class="panel detail" id="detail" aria-label="记录回放" aria-busy="false"><div class="empty"><strong>准备回放</strong>正在读取已完成的记录。</div></section>
+</main>
+<footer class="footer">VLN Replay · 播放产物与任务结果分别展示</footer>
+</div>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const state = { runs: [], selected: null, detailController: null, detailVersion: 0, polling: false, initialized: false, telemetry: null };
+const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = String(text); return node; };
+const value = (v) => v === null || v === undefined || v === '' ? '未提供' : String(v);
+const positive = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+const number = (v, digits = 2) => positive(v) ? v.toLocaleString('zh-CN', { maximumFractionDigits: digits }) : '未提供';
+const seconds = (v) => positive(v) ? number(v) + ' 秒' : '未提供';
+const fileUrl = (id, path) => '/files/' + encodeURIComponent(id) + '/' + String(path).split('/').map(encodeURIComponent).join('/');
+const recordId = (run) => String(run?.record_id || run?.episode_id || '');
+function resultBadge(success) { return el('span', 'badge' + (success === true ? ' ok' : success === false ? ' bad' : ''), success === true ? '任务成功' : success === false ? '任务失败' : '任务未判定'); }
+function download(id, path, label) { const link = el('a', '', label); link.href = fileUrl(id, path); link.download = String(path).split('/').pop(); return link; }
+function formatBytes(bytes) { if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return '未提供'; if (bytes < 1024) return bytes + ' B'; if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB'; if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + ' MB'; return (bytes / 1073741824).toFixed(2) + ' GB'; }
+function connection(status, text) { $('connection').dataset.state = status; $('connection-text').textContent = text; }
+async function getJson(url, signal) {
+  const response = await fetch(url, { cache: 'no-store', signal });
+  if (!response.ok) throw new Error('接口返回 HTTP ' + response.status);
+  const data = await response.json();
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('接口返回了无法识别的数据');
+  return data;
+}
+function clearDetail() { state.telemetry = null; const video = $('detail').querySelector('video'); if (video) { video.pause(); video.removeAttribute('src'); video.load(); } $('detail').replaceChildren(); }
+function emptyDetail(title, message, retry) {
+  clearDetail(); const box = el('div', 'empty'); box.append(el('strong', '', title), el('p', '', message));
+  if (retry) { const button = el('button', '', '重新加载'); button.type = 'button'; button.addEventListener('click', retry); box.append(button); }
+  $('detail').append(box);
+}
+function renderList() {
+  const query = $('q').value.trim().toLowerCase();
+  const rows = state.runs.filter((run) => [run.episode_id, run.record_id, run.robot_id, run.task_type, run.task_id, run.instruction].some((v) => String(v ?? '').toLowerCase().includes(query)));
+  $('run-count').textContent = query ? rows.length + ' / ' + state.runs.length : String(state.runs.length);
+  const nodes = rows.map((run) => {
+    const id = recordId(run); const li = el('li'); const button = el('button', 'run' + (state.selected === id ? ' selected' : ''));
+    button.type = 'button'; button.dataset.id = id; button.setAttribute('aria-pressed', String(state.selected === id));
+    const top = el('span', 'run-topline'); top.append(el('span', 'run-date', run.started_at ? String(run.started_at).replace('T', ' ').replace(/([+-]\d\d:\d\d|Z)$/, '') : '时间未提供'), el('span', 'run-type', run.task_type || '未分类'));
+    const footer = el('span', 'run-footer'); footer.append(el('span', 'run-ready', run.playback?.videos?.length ? '回放就绪' : '处理中'), resultBadge(run.task_success));
+    button.append(top, el('span', 'run-title', run.instruction || '未提供任务指令'), el('span', 'run-id', run.episode_id || id), el('span', 'run-meta', [run.robot_id, run.task_id].filter(Boolean).join(' · ') || '机器人 / 任务 ID 未提供'), footer);
+    li.append(button); return li;
+  });
+  if (!nodes.length) nodes.push(el('li', 'list-empty', query ? '没有匹配记录，试试其他关键词。' : '暂无已完成记录。数据写入完成后，可点击刷新。'));
+  $('runs').replaceChildren(...nodes);
+}
+async function loadRuns() {
+  if (state.polling) return;
+  state.polling = true;
+  $('refresh').disabled = true; $('refresh').textContent = '读取中…'; $('list-error').hidden = true;
+  connection('loading', '读取回放目录…');
+  const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const robot = $('robot-filter')?.value || '';
+    const runsUrl = '/api/runs' + (robot ? '?robot_id=' + encodeURIComponent(robot) : '');
+    const [data, pipeline] = await Promise.all([getJson(runsUrl, controller.signal), getJson('/api/pipeline', controller.signal).catch(() => null)]);
+    if (pipeline?.available) { const states = { idle: '等待新记录', syncing: '同步中', preparing: '生成回放中', processing: '处理中', error: '后台任务异常', running: '运行中', starting: '启动中', stopped: '已停止' }; const updated = Date.parse(pipeline.updated_at); const stale = Number.isFinite(updated) && Date.now() - updated > Math.max(60000, Number(pipeline.poll_seconds || 8) * 5000); $('pipeline-state').textContent = '后台同步：' + (states[pipeline.state] || pipeline.state || '状态未知') + (stale ? '（状态长时间未更新）' : '') + '；已同步 ' + (pipeline.synced_count ?? '—') + '，已生成 ' + (pipeline.prepared_count ?? '—') + '。' + (pipeline.updated_at ? '更新时间：' + pipeline.updated_at + '。' : '') + (pipeline.last_error_code ? '错误码：' + pipeline.last_error_code : ''); }
+    else $('pipeline-state').textContent = '后台同步状态：未配置或暂不可用；列表自动检查继续运行。';
+    if (!Array.isArray(data.runs)) throw new Error('接口缺少记录列表');
+    const incoming = data.runs.filter((run) => run && typeof run === 'object' && recordId(run));
+    const robots = Array.isArray(data.robots) ? data.robots : [];
+    const filter = $('robot-filter');
+    if (filter) {
+      const current = robot;
+      filter.replaceChildren(el('option', '', '全部机器人'));
+      filter.firstElementChild.value = '';
+      robots.forEach((item) => { if (!item || !item.robot_id) return; const option = el('option', '', item.robot_id + ' · ' + (item.run_count ?? 0) + ' 条'); option.value = String(item.robot_id); filter.append(option); });
+      filter.value = robots.some((item) => item && String(item.robot_id) === current) ? current : '';
+    }
+    const old = robot ? new Map() : new Map(state.runs.map((run) => [recordId(run), run]));
+    const added = incoming.filter((run) => !old.has(recordId(run)));
+    const ready = incoming.filter((run) => old.has(recordId(run)) && !(old.get(recordId(run)).playback?.videos?.length) && run.playback?.videos?.length);
+    incoming.forEach((run) => old.set(recordId(run), run));
+    state.runs = Array.from(old.values()).sort((a, b) => String(b.started_at || b.episode_id).localeCompare(String(a.started_at || a.episode_id)));
+    if (state.initialized && (added.length || ready.length)) { $('new-runs').hidden = false; $('new-runs').textContent = '新增 ' + added.length + ' 条记录，' + ready.length + ' 条回放已就绪。点击记录查看；当前播放继续。'; }
+    state.initialized = true;
+    $('root-path').textContent = data.root ? String(data.root) : '服务未返回目录';
+    connection('ready', '回放服务已连接');
+    if (state.runs.length) {
+      renderList(); if (!state.selected || !state.runs.some((run) => recordId(run) === state.selected)) show(recordId(state.runs[0]));
+    } else {
+      state.selected = null; state.detailVersion++; state.detailController?.abort(); $('detail').setAttribute('aria-busy', 'false');
+      renderList(); emptyDetail('暂无可回放记录', '等待录制完成并同步。列表每 8 秒检查带 _SUCCESS 和 CPFS_READY 的完成包。');
+    }
+  } catch (error) {
+    const message = error.name === 'AbortError' ? '读取超时，请确认回放服务可用后刷新。' : '读取失败：' + error.message + '。可点击刷新重试。';
+    $('list-error').textContent = message; $('list-error').hidden = false; connection('error', '回放服务连接失败');
+    if (!state.runs.length) { $('runs').replaceChildren(el('li', 'list-empty', '暂时无法读取记录。')); $('run-count').textContent = '—'; emptyDetail('无法连接回放服务', message, loadRuns); }
+  } finally { clearTimeout(timeout); state.polling = false; $('refresh').disabled = false; $('refresh').textContent = '刷新'; }
+}
+async function show(id) {
+  state.selected = id; renderList(); state.detailController?.abort();
+  const version = ++state.detailVersion; const controller = new AbortController(); state.detailController = controller;
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  $('detail').setAttribute('aria-busy', 'true'); emptyDetail('正在读取记录', id);
+  try {
+    const data = await getJson('/api/runs/' + encodeURIComponent(id), controller.signal);
+    if (version !== state.detailVersion) return;
+    if (typeof data.record_id === 'string' && data.record_id !== id) throw new Error('接口返回的记录 ID 不匹配');
+    renderDetail(data, id);
+  } catch (error) {
+    if (version !== state.detailVersion) return;
+    emptyDetail('记录暂时无法加载', error.name === 'AbortError' ? '读取超时，请重新加载。' : error.message, () => show(id));
+  } finally { clearTimeout(timeout); if (version === state.detailVersion) $('detail').setAttribute('aria-busy', 'false'); }
+}
+function renderDetail(data, id) {
+  clearDetail();
+  const head = el('div', 'detail-head'); head.append(el('div', 'detail-kicker', 'SELECTED RECORD'));
+  const title = el('div', 'detail-title'); title.append(el('h2', '', data.instruction || '未提供任务指令'), resultBadge(data.task_success));
+  head.append(title, el('div', 'detail-id mono', id));
+  const meta = el('p', 'detail-meta'); [data.robot_id, data.task_type, data.started_at].filter(Boolean).forEach((item) => meta.append(el('span', '', item))); head.append(meta, el('p', 'instruction', data.instruction || '这条记录未提供任务指令。'));
+  $('detail').append(head);
+  const files = Array.isArray(data.files) ? data.files.filter((file) => file && typeof file.path === 'string' && file.path) : [];
+  const pending = (data.playback?.status && data.playback.status !== 'ready') || (data.multimodal?.available && data.playback?.status !== 'ready');
+  const adapted = pending ? [] : Array.isArray(data.playback?.videos) ? data.playback.videos.filter((video) => video && typeof video.path === 'string' && video.path) : [];
+  const combined = new Map(adapted.map((video) => [video.source_path || video.path, video]));
+  const videos = pending ? [] : combined.size ? Array.from(combined.values()).map((video) => ({ ...video, adapted: true })) : data.multimodal?.available ? [] : files.filter((file) => /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.path)).map((file) => ({ path: file.path, label: file.path, adapted: false }));
+  const timeline = createTimeline(data, id);
+  const area = el('div', 'video-area');
+  if (!videos.length) { const placeholder = el('div', 'player'); placeholder.append(el('p', 'player-caption', pending ? '回放处理中（' + (data.playback?.status || 'processing') + '）。原始文件可在技术详情下载；就绪后会在左侧通知。' : '这条记录未录到可播放的视频。原始记录可在技术详情下载。')); area.append(placeholder); }
+  else renderPlayer(area, videos, id, timeline);
+  $('detail').append(area, timeline.section, renderTechnical(data, files, adapted, id));
+  timeline.load();
+}
+function renderPlayer(area, videos, id, timeline) {
+  const player = el('div', 'player'); const video = el('video'); video.controls = true; video.preload = 'metadata'; video.playsInline = true; video.setAttribute('aria-label', '真机相机视频'); video.append(document.createTextNode('浏览器不支持内嵌视频，请下载视频查看。')); player.append(video);
+  const toolbar = el('div', 'video-toolbar'); const source = el('div', 'video-source');
+  const select = el('select'); select.setAttribute('aria-label', '选择视频');
+  videos.forEach((item, index) => { const option = el('option', '', item.label || item.path); option.value = String(index); select.append(option); });
+  if (videos.length > 1) source.append(document.createTextNode('画面'), select); else source.textContent = videos[0].label || videos[0].path;
+  const rateControl = el('label', 'rate-control', '播放速度'); const rate = el('select'); rate.setAttribute('aria-label', '播放速度');
+  [0.5, 1, 1.5, 2].forEach((speed) => { const option = el('option', '', speed + '×' + (speed === 1 ? ' · 默认' : '')); option.value = String(speed); option.selected = speed === 1; rate.append(option); }); rateControl.append(rate); toolbar.append(source, rateControl);
+  const errorBox = el('div', 'notice error'); errorBox.hidden = true; errorBox.setAttribute('role', 'alert');
+  const warning = el('div', 'notice'); const stats = el('dl', 'stats');
+  const statValues = ['回放时长', '回放帧率', '原导出时长', '时序校正因子'].map((label) => { const item = el('div', 'stat'); const dd = el('dd'); item.append(el('dt', '', label), dd); stats.append(item); return dd; });
+  const note = el('p', 'timing-note'); const offsetNote = el('p', 'timing-note'); const links = el('div', 'downloads');
+  area.append(player, toolbar, errorBox, warning, stats, offsetNote, note, links);
+  let selectedVideo;
+  let pendingSeek = null;
+  function setStat(index, text) { statValues[index].textContent = text; statValues[index].classList.toggle('unavailable', text === '未提供'); }
+  function chooseVideo(event) {
+    const bagTime = timeline.time; const wasPlaying = !video.paused;
+    video.pause(); selectedVideo = videos[Number(select.value) || 0]; errorBox.hidden = true; warning.hidden = selectedVideo.adapted;
+    const offsetKnown = typeof selectedVideo.start_offset_s === 'number' && Number.isFinite(selectedVideo.start_offset_s);
+    const offset = offsetKnown ? selectedVideo.start_offset_s : 0;
+    timeline.video = video; timeline.offset = offset; timeline.aligned = offsetKnown;
+    pendingSeek = event?.type === 'change' && offsetKnown ? { time: Math.max(0, bagTime - offset), play: wasPlaying } : null;
+    offsetNote.textContent = offsetKnown ? '相机起点：bag 时间 +' + offset.toFixed(3) + ' 秒。切换时尽量保留 bag 时间；多相机依据采集时间近似对齐，不保证硬同步。' : '此视频缺少相对 bag 的起点，无法保证与遥测对齐。旧样本仍可独立播放。';
+    warning.textContent = '当前播放原始导出视频，编码兼容性和采集时序尚未适配；如无法播放，可下载查看。原始导出的帧率若低于采集帧率，观看时会显得慢。';
+    setStat(0, seconds(selectedVideo.duration_s)); setStat(1, positive(selectedVideo.fps) ? number(selectedVideo.fps) + ' fps' : '未提供'); setStat(2, seconds(selectedVideo.source_duration_s)); setStat(3, positive(selectedVideo.speed_factor) ? number(selectedVideo.speed_factor, 3) + '×' : '未提供');
+    const notes = ['播放器 1× 表示按当前视频的时间轴播放；0.5× 是额外慢放，2× 是额外加速。'];
+    if (selectedVideo.adapted) {
+      notes.push('时序校正因子 = 原导出时长 ÷ 回放时长，与播放器倍速分别计算。');
+      if (selectedVideo.timing_source) notes.push('时序依据：' + String(selectedVideo.timing_source) + '。');
+      if (selectedVideo.note) notes.push(String(selectedVideo.note));
+    } else notes.push('未提供适配后的时序元数据，无法据此判断实际采集速度。');
+    if (selectedVideo.codec) notes.push('视频编码：' + String(selectedVideo.codec) + '。');
+    note.textContent = notes.join(' ');
+    links.replaceChildren(download(id, selectedVideo.path, selectedVideo.adapted ? '下载浏览器回放版' : '下载原导出视频'));
+    if (selectedVideo.source_path && selectedVideo.source_path !== selectedVideo.path) links.append(download(id, selectedVideo.source_path, '下载原始导出视频'));
+    video.src = fileUrl(id, selectedVideo.path); video.defaultPlaybackRate = Number(rate.value); video.playbackRate = Number(rate.value); video.load();
+  }
+  select.addEventListener('change', chooseVideo);
+  rate.addEventListener('change', () => { video.defaultPlaybackRate = Number(rate.value); video.playbackRate = Number(rate.value); });
+  video.addEventListener('loadedmetadata', () => { video.playbackRate = Number(rate.value); if (!positive(selectedVideo.duration_s) && positive(video.duration)) setStat(0, seconds(video.duration)); if (pendingSeek) { video.currentTime = Math.min(pendingSeek.time, Number.isFinite(video.duration) ? video.duration : pendingSeek.time); if (pendingSeek.play) video.play().catch(() => {}); pendingSeek = null; } timeline.updateFromVideo(); });
+  video.addEventListener('timeupdate', () => timeline.updateFromVideo());
+  video.addEventListener('seeked', () => timeline.updateFromVideo());
+  video.addEventListener('ratechange', () => { const speed = String(video.playbackRate); if (Array.from(rate.options).some((option) => option.value === speed)) rate.value = speed; });
+  video.addEventListener('error', () => {
+    if (!video.getAttribute('src')) return;
+    const messages = { 1: '视频加载被中断。', 2: '视频网络读取失败，请确认回放服务仍在运行。', 3: '浏览器无法解码此视频，请尝试下载查看。', 4: '视频格式不受浏览器支持，或视频文件不可用。' };
+    errorBox.replaceChildren(document.createTextNode(messages[video.error?.code] || '视频加载失败，请重试或下载查看。'));
+    const retry = el('button', '', '重试视频'); retry.type = 'button'; retry.addEventListener('click', chooseVideo); errorBox.append(retry); errorBox.hidden = false;
+  });
+  chooseVideo();
+}
+const svgNode = (tag, attributes = {}) => { const node = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.entries(attributes).forEach(([key, val]) => node.setAttribute(key, String(val))); return node; };
+const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+const decimal = (v) => finite(v) ? v.toFixed(3) : '—';
+function latestAt(rows, time) { let found = null; for (const row of rows) { if (row.t > time) break; found = row; } return found; }
+function plotGraph(host, points, spatial = false) {
+  host.replaceChildren();
+  const svg = svgNode('svg', { viewBox: '0 0 600 260', role: 'img', 'aria-label': spatial ? '当前坐标系下的二维轨迹，横轴 x，纵轴 y' : '关节 position 随 bag 时间变化' }); svg.classList.add('plot'); host.append(svg);
+  const valid = points.filter((p) => finite(p.x) && finite(p.y));
+  if (!valid.length) { const label = svgNode('text', { x: 24, y: 130 }); label.textContent = '没有可绘制的数据'; svg.append(label); return () => {}; }
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  valid.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
+  let dx = Math.max(maxX - minX, 0.001), dy = Math.max(maxY - minY, 0.001);
+  if (spatial) { const scale = Math.max(dx / 520, dy / 190); dx = scale * 520; dy = scale * 190; minX = (minX + maxX - dx) / 2; minY = (minY + maxY - dy) / 2; }
+  const px = (x) => 45 + (x - minX) / dx * 520, py = (y) => 218 - (y - minY) / dy * 190;
+  svg.append(svgNode('polyline', { points: valid.map((p) => px(p.x) + ',' + py(p.y)).join(' ') }));
+  [[45, 246, (spatial ? 'x / y（米） · ' : 'bag 秒 / position · ') + 'x: ' + minX.toFixed(2) + ' → ' + (minX + dx).toFixed(2)], [45, 17, 'y: ' + minY.toFixed(2) + ' → ' + (minY + dy).toFixed(2)]].forEach(([x, y, text]) => { const label = svgNode('text', { x, y }); label.textContent = text; svg.append(label); });
+  const cursor = svgNode('circle', { r: 5, class: 'cursor', visibility: 'hidden' }); svg.append(cursor);
+  return (time) => { const point = latestAt(valid, time); cursor.setAttribute('visibility', point ? 'visible' : 'hidden'); if (point) { cursor.setAttribute('cx', px(point.x)); cursor.setAttribute('cy', py(point.y)); } };
+}
+function createTimeline(data, id) {
+  const section = el('section', 'multimodal'); const sectionHeading = el('div', 'section-heading'); sectionHeading.append(el('h3', '', '轨迹与机械臂回放'), el('small', '', '与视频时间轴联动')); section.append(sectionHeading);
+  const clock = el('div', 'timeline'); const clockText = el('span', '', 'bag 时间 0.000 秒'); const slider = el('input'); slider.type = 'range'; slider.min = '0'; slider.max = '1'; slider.step = '0.001'; slider.value = '0'; slider.setAttribute('aria-label', 'bag 相对时间');
+  clock.append(clockText, slider); section.append(clock, el('p', 'muted', '遥测使用 bag 相对时间。光标与表格显示当前时间之前最近一条采样；采样间隔会影响显示精度。关节数值保留原单位；没有 URDF 时仅展示实测关节，不推测三维动作。'));
+  const grid = el('div', 'modality-grid'); section.append(grid);
+  const multimodal = data.multimodal || {}; const version = state.detailVersion;
+  const context = { section, time: 0, video: null, offset: 0, aligned: false, renderers: [], max: 1,
+    update(time) { this.time = Math.max(0, time); this.max = Math.max(this.max, this.time); slider.max = String(this.max); slider.value = String(this.time); clockText.textContent = 'bag 时间 ' + this.time.toFixed(3) + ' 秒' + (this.video && !this.aligned ? ' · 视频未对齐' : ''); this.renderers.forEach((render) => render(this.time)); },
+    updateFromVideo() { this.update(this.video && this.aligned ? this.video.currentTime + this.offset : this.time); },
+    async load() { await Promise.all(['trajectory', 'joints', 'commands', 'poses'].map(loadKind)); }
+  };
+  state.telemetry = context;
+  slider.addEventListener('input', () => { const time = Number(slider.value); if (context.video && context.aligned) { const local = time - context.offset; if (local >= 0 && (!finite(context.video.duration) || local <= context.video.duration)) context.video.currentTime = local; } context.update(time); });
+  const labels = { trajectory: '底盘实测轨迹', joints: '机械臂 / 夹爪 · 实测关节', commands: '控制命令 · 非实测动作', poses: '实测位姿' };
+  async function loadKind(kind) {
+    const panel = el('div', 'modality'); panel.dataset.kind = kind; const panelHeader = el('div', 'modality-header'); panelHeader.append(el('h3', '', labels[kind]), el('span', 'modality-tag', kind.toUpperCase())); panel.append(panelHeader); grid.append(panel);
+    const item = multimodal[kind];
+    if (!item) { panel.append(el('p', 'muted', multimodal.available ? '未录到此类数据，或没有可用的派生产物。' : '此记录未提供多模态数据（旧样本仍可播放视频）。')); return; }
+    const status = el('p', 'sample-note', '正在读取遥测…'); panel.append(status);
+    const controls = el('div', 'controls'); const groupSelect = el('select'); groupSelect.setAttribute('aria-label', labels[kind] + '主题及坐标系'); controls.append(groupSelect);
+    const jointSelect = el('select'); jointSelect.setAttribute('aria-label', '选择关节'); if (kind === 'joints') controls.append(jointSelect);
+    panel.append(controls); const plot = el('div'); if (kind === 'trajectory' || kind === 'joints') panel.append(plot);
+    const current = el('p', 'sample-note'); panel.append(current);
+    const output = el(kind === 'joints' ? 'div' : 'pre', kind === 'joints' ? 'joint-table' : ''); panel.append(output);
+    if (item.path) panel.append(download(id, item.path, '下载完整 ' + kind + '.jsonl'));
+    let rows = [], graphUpdate = () => {}, requestVersion = 0;
+    function selectRows() { const group = JSON.parse(groupSelect.value || '{}'); return rows.filter((row) => (row.topic || '') === group.topic && (row.frame_id || '') === group.frame_id); }
+    function rebuildGraph() {
+      const selected = selectRows();
+      if (kind === 'trajectory') graphUpdate = plotGraph(plot, selected.map((row) => ({ t: row.t, x: row.x, y: row.y })), true);
+      if (kind === 'joints') graphUpdate = plotGraph(plot, selected.map((row) => ({ t: row.t, x: row.t, y: Array.isArray(row.name) ? row.position?.[row.name.indexOf(jointSelect.value)] : null })));
+      render(context.time);
+    }
+    function render(time) {
+      graphUpdate(time); const row = latestAt(selectRows(), time);
+      current.textContent = row ? '采样 t=' + row.t.toFixed(3) + ' 秒 · 距光标 ' + Math.max(0, time - row.t).toFixed(3) + ' 秒' : '当前时间之前尚无采样。';
+      if (kind === 'joints') {
+        if (!row) { output.textContent = '尚无实测关节数据。'; return; }
+        const table = el('table'); const header = el('tr'); ['实测关节', 'position', 'velocity', 'effort'].forEach((text) => header.append(el('th', '', text))); const thead = el('thead'); thead.append(header); table.append(thead); const tbody = el('tbody');
+        (Array.isArray(row.name) ? row.name : []).forEach((name, index) => { const tr = el('tr'); tr.append(el('td', '', name)); ['position', 'velocity', 'effort'].forEach((field) => tr.append(el('td', '', decimal(row[field]?.[index])))); tbody.append(tr); }); table.append(tbody); output.replaceChildren(table);
+      } else if (kind === 'commands') output.textContent = row ? '控制命令（不代表机械臂已执行到位）\n' + JSON.stringify(row.data, null, 2) : '尚无控制命令。';
+      else output.textContent = row ? ['frame_id: ' + value(row.frame_id), '位置 x/y/z: ' + [row.x, row.y, row.z].map(decimal).join(' / '), '四元数 x/y/z/w: ' + [row.qx, row.qy, row.qz, row.qw].map(decimal).join(' / ')].join('\n') : '尚无实测位姿。';
+    }
+    context.renderers.push(render);
+    async function request(group = null) {
+      const serial = ++requestVersion;
+      status.textContent = '正在读取遥测…';
+      const params = new URLSearchParams({ kind, limit: '2000' }); if (group) { params.set('topic', group.topic); params.set('frame_id', group.frame_id); }
+      try {
+        const result = await getJson('/api/runs/' + encodeURIComponent(id) + '/telemetry?' + params, state.detailController?.signal);
+        if (version !== state.detailVersion || serial !== requestVersion) return;
+        rows = (Array.isArray(result.rows) ? result.rows : []).filter((row) => finite(row.t)).sort((a, b) => a.t - b.t);
+        status.textContent = '扫描 ' + result.scanned_count + ' 条，匹配 ' + result.matched_count + ' 条，展示 ' + result.returned_count + ' 条；降采样省略 ' + result.downsampled_count + ' 条。' + (result.invalid_count ? ' 无效行 ' + result.invalid_count + ' 条。' : '') + (result.truncated ? ' 已达到扫描上限，后段未扫描；请下载完整文件。' : '') + (result.groups_truncated ? ' 主题/坐标系列表已截断。' : '');
+        if (!group) {
+          const groups = Array.isArray(result.groups) ? result.groups : [];
+          groupSelect.replaceChildren(...groups.map((g) => { const option = el('option', '', (g.topic || '未知主题') + ' · frame=' + (g.frame_id || '未提供')); option.value = JSON.stringify({ topic: g.topic, frame_id: g.frame_id }); return option; }));
+          if (groups.length > 1) { await request(JSON.parse(groupSelect.value)); return; }
+        }
+        if (!rows.length) current.textContent = '未录到匹配的有效数据。';
+        rows.forEach((row) => { context.max = Math.max(context.max, row.t); }); slider.max = String(context.max);
+        if (kind === 'joints') { const oldJoint = jointSelect.value; const names = Array.from(new Set(selectRows().flatMap((row) => Array.isArray(row.name) ? row.name : []))); jointSelect.replaceChildren(...names.map((name) => { const option = el('option', '', name); option.value = name; return option; })); if (names.includes(oldJoint)) jointSelect.value = oldJoint; }
+        rebuildGraph();
+      } catch (error) { if (version === state.detailVersion && error.name !== 'AbortError') { status.textContent = '遥测读取失败：' + error.message; status.className = 'notice error'; } }
+    }
+    groupSelect.addEventListener('change', () => { rows = []; render(context.time); request(JSON.parse(groupSelect.value)); }); jointSelect.addEventListener('change', rebuildGraph);
+    await request();
+  }
+  if (Array.isArray(multimodal.warnings) && multimodal.warnings.length) section.append(el('p', 'notice', multimodal.warnings.map((warning) => typeof warning === 'string' ? warning : JSON.stringify(warning)).join('；')));
+  return context;
+}
+function renderTechnical(data, files, adapted, id) {
+  const details = el('details', 'technical'); details.append(el('summary', '', '技术详情 · 任务元数据、事件与文件'));
+  const body = el('div', 'technical-content'); const metadata = el('dl', 'metadata-grid');
+  [['机器人', data.robot_id], ['任务类型 / ID', [data.task_type, data.task_id].filter(Boolean).join(' / ')], ['开始时间', data.started_at], ['结束时间', data.ended_at], ['终止原因', data.termination_reason], ['失败原因', data.failure_reason], ['记录目录', data.session_path], ['目标', typeof data.goal === 'object' && data.goal !== null ? JSON.stringify(data.goal) : data.goal]].forEach(([key, val]) => { const item = el('div'); item.append(el('dt', '', key), el('dd', '', value(val))); metadata.append(item); });
+  body.append(metadata, el('p', 'muted', '任务成功与否仅依据记录中的 task_success；_SUCCESS + CPFS_READY 是数据写入与 CPFS 就绪标记，不表示机器人完成了任务。'), el('h3', '', '事件时间线'));
+  const events = Array.isArray(data.events) ? data.events : []; body.append(el('pre', '', events.length ? events.map((event) => JSON.stringify(event)).join('\n') : '暂无事件记录。'));
+  if (adapted.length) {
+    body.append(el('h3', '', '浏览器回放产物'), el('p', 'muted', '以下为回放适配版本；原始文件清单和校验值见下方。'));
+    const adaptedLinks = el('div', 'downloads'); adapted.forEach((video) => adaptedLinks.append(download(id, video.path, video.path))); body.append(adaptedLinks);
+  }
+  body.append(el('h3', '', '原始文件清单 · ' + files.length + ' 项'));
+  if (files.length) {
+    const tableWrap = el('div', 'table-wrap'); const table = el('table'); const thead = el('thead'); const header = el('tr');
+    ['文件 / SHA-256', '大小', '下载'].forEach((text) => { const th = el('th', '', text); th.scope = 'col'; header.append(th); }); thead.append(header); table.append(thead);
+    const tbody = el('tbody'); files.forEach((file) => {
+      const row = el('tr'); const path = el('td', 'mono', file.path);
+      if (file.sha256) { const checksum = el('details'); checksum.append(el('summary', 'muted', 'SHA-256'), el('span', '', String(file.sha256))); path.append(checksum); }
+      const size = el('td', '', formatBytes(file.bytes)); if (typeof file.bytes === 'number') size.title = String(file.bytes) + ' 字节';
+      const action = el('td'); action.append(download(id, file.path, '下载')); row.append(path, size, action); tbody.append(row);
+    }); table.append(tbody); tableWrap.append(table); body.append(tableWrap);
+  } else body.append(el('p', 'muted', '记录未提供文件清单。'));
+  details.append(body); return details;
+}
+$('refresh').addEventListener('click', loadRuns);
+$('q').addEventListener('input', renderList);
+$('robot-filter')?.addEventListener('change', () => { state.selected = null; state.runs = []; loadRuns(); });
+$('runs').addEventListener('click', (event) => { const button = event.target.closest('button[data-id]'); if (button && $('runs').contains(button)) show(button.dataset.id); });
+loadRuns();
+setInterval(loadRuns, 8000);
+</script>
+</body>
+</html>

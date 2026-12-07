@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>真机数据回放 · 多模态时间线</title>
+  <link rel="stylesheet" href="/timeline.css">
+  <script defer src="/timeline.js"></script>
+</head>
+<body class="data-replay-platform">
+<div class="platform-banner" role="note"><strong>真机数据回放平台</strong><span>原始 MCAP 同步回放 · 图像 / 深度 / 轨迹 / 话题消息 · 只读</span><a href="http://127.0.0.1:8094/qc.html">打开独立质检平台</a></div>
+<header class="app-header">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">R<span>↗</span></span><div><h1>真机数据回放</h1><p>REAL-WORLD / MULTIMODAL TIMELINE</p></div></div>
+  <nav class="header-tools"><a id="storage-switch" href="http://127.0.0.1:8091/" hidden>本机下载 / 离线版</a><span class="health" id="health" data-state="loading"><i></i><span id="health-text">连接中</span></span><span class="readonly">只读 · 不下发机器人指令</span></nav>
+</header>
+<main class="shell">
+  <aside class="sidebar">
+    <section class="panel library"><div class="panel-head"><h2>录制记录 <span class="counter" id="session-count">0</span></h2><button id="refresh" class="quiet" title="刷新录制列表">↻ 刷新</button></div>
+      <div class="sidebar-controls"><label class="sr-only" for="session-search">搜索录制</label><input id="session-search" type="search" placeholder="搜索机器人 / 录制 ID"></div>
+      <div id="sessions" class="session-list" role="list" aria-label="录制记录"><p class="empty">正在读取录制列表…</p></div>
+    </section>
+    <section class="panel topic-panel"><div class="panel-head"><h2>ROS 话题 <span class="counter" id="topic-count">0</span></h2><span id="selected-count" class="muted">0 已选</span></div>
+      <div class="sidebar-controls topic-controls"><label class="sr-only" for="topic-search">搜索话题或消息类型</label><input id="topic-search" type="search" placeholder="搜索话题 / 消息类型"><label class="sr-only" for="topic-kind">话题分类</label><select id="topic-kind"><option value="all">全部数据类型</option><option value="image">图像 / 深度</option><option value="pose">位姿 / 轨迹</option><option value="joint">关节 / 夹爪</option><option value="other">其他消息</option></select><div class="topic-actions"><button id="select-visible" class="quiet">选中当前筛选</button><button id="clear-topics" class="quiet">清空</button></div></div>
+      <div id="topics" class="topic-list" aria-label="ROS 话题列表"><p class="empty">先选择一条录制</p></div>
+      <p class="sidebar-note">勾选话题加入同步回放；点击话题名称检查消息。显示最近已发生的样本，不将未来消息提前展示。</p>
+    </section>
+  </aside>
+  <div class="workspace">
+    <section class="panel session-overview"><div class="session-title"><div><div class="eyebrow">SESSION INSPECTOR</div><h2 id="session-title">选择录制，沿时间线查看每个时刻</h2><p id="session-id" class="mono muted">所有画面、轨迹与字段使用同一时间游标</p></div><span id="session-state" class="pill">尚未选择</span></div>
+      <div class="metrics"><div><span>录制时长</span><strong id="metric-duration">—</strong></div><div><span>话题 / 消息</span><strong id="metric-messages">—</strong></div><div><span id="storage-label">数据大小</span><strong id="metric-storage">—</strong></div><div><span>当前游标</span><strong id="metric-time">00:00.000</strong></div></div>
+      <div class="transfer-strip" id="transfer-strip" hidden><span id="transfer-text"></span><progress id="transfer-progress" max="1" value="0"></progress></div>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div class="content-grid">
+      <div class="visual-column">
+        <section class="panel video-only-panel" id="video-panel" hidden><div class="panel-head"><div><h2>视频回放</h2><p>旧版录制导出的视频 · 支持拖动与全屏</p></div><span class="pill blue" id="video-state">等待视频</span></div><div class="video-only-wrap"><video id="video-player" controls preload="metadata" playsinline></video></div><div class="video-only-toolbar"><label for="video-source">画面</label><select id="video-source"></select><a id="video-download" download>下载视频</a></div><p id="video-note" class="muted"></p></section>
+        <section class="panel cameras-panel"><div class="panel-head"><div><h2>同步画面</h2><p>直接读取录包中的 RGB 与深度帧 · 无需预先导出 MP4</p></div><span class="pill blue" id="snapshot-state">等待数据</span></div><div id="cameras" class="camera-grid"><div class="empty camera-empty"><span class="empty-symbol">▦</span><strong>尚未选择图像话题</strong><span>在左侧勾选相机或深度话题</span></div></div></section>
+        <footer class="timeline-dock" aria-label="统一回放时间控制">
+          <div class="transport"><button id="play" class="play" disabled aria-label="播放">▶</button><button id="step-back" title="上一条消息时间" disabled aria-label="上一帧">❮</button><button id="step-forward" title="下一条消息时间" disabled aria-label="下一帧">❯</button><label class="sr-only" for="speed">播放速度</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+          <div class="seek-group">
+            <div class="seek-label"><strong id="current-time" class="mono">00:00.000</strong><span id="timeline-caption">统一时间线 · 等待选择录制</span><span id="duration-time" class="mono">00:00.000</span></div>
+            <div class="pause-heading"><span id="pause-summary" role="status">停顿提示 · 等待位姿</span><span>位姿抽样估计 · 点击色块定位</span></div>
+            <div id="pause-markers" class="pause-markers" role="group" aria-label="机器人疑似停顿区间"></div>
+            <input id="seek" type="range" min="0" max="1" step="0.001" value="0" disabled aria-label="回放时间"><div id="time-ticks" class="time-ticks" aria-hidden="true"></div>
+          </div>
+          <div class="jump-group"><label for="jump-time">跳转至（秒）</label><div><input id="jump-time" type="number" min="0" step="0.001" value="0" disabled><button id="jump" disabled>跳转</button></div></div>
+        </footer>
+        <section class="panel trajectory-panel"><div class="panel-head"><div><h2>机器人轨迹</h2><p id="trajectory-note">真实位姿 · 不同坐标系不混合绘制</p></div><div class="toolbar"><label class="sr-only" for="trajectory-topic">轨迹话题</label><select id="trajectory-topic"><option value="">无位姿话题</option></select><label class="sr-only" for="trajectory-frame">轨迹坐标系</label><select id="trajectory-frame" hidden></select><button id="fit-map" title="适配完整轨迹">适配</button></div></div><div class="map-wrap"><canvas id="trajectory" aria-label="二维机器人轨迹，可滚轮缩放和拖动" tabindex="0"></canvas><div class="map-top"><span id="frame-label" class="map-tag">FRAME —</span><span id="pose-label" class="map-tag">无位姿</span></div><div id="map-empty" class="map-empty">没有可绘制的位姿样本</div><div class="map-bottom"><div class="legend"><span><i class="walked"></i>已走轨迹</span><span><i class="future"></i>后续轨迹</span><span><i class="robot"></i>当前朝向</span></div><span>滚轮缩放 · 拖动平移 · 点击轨迹跳转</span></div></div></section>
+        <section class="panel samples-panel"><div class="panel-head"><h2>当前时刻 · 话题快照</h2><span class="muted">时间 / Age 均以秒计</span></div><div class="table-scroll"><table><thead><tr><th>话题</th><th>样本 t</th><th>Age</th><th>状态</th></tr></thead><tbody id="sample-rows"><tr><td colspan="4" class="empty">暂无话题样本</td></tr></tbody></table></div></section>
+      </div>
+      <aside class="inspector-column panel"><div class="panel-head"><div><h2>消息检查器</h2><p>当前游标之前的最新一条消息</p></div><button id="copy-message" class="quiet" disabled>复制 JSON</button></div><div class="inspector-content"><div id="inspector-topic" class="inspector-topic mono">未选择话题</div><div id="inspector-type" class="muted mono"></div><div id="inspector-meta" class="inspector-meta">点击左侧话题名称或快照行</div><div class="inspector-tabs" role="tablist"><button id="fields-tab" class="active" role="tab" aria-selected="true">字段树</button><button id="json-tab" class="" role="tab" aria-selected="false">JSON</button></div><div id="field-tree" class="field-tree"><p class="empty">此处显示实际录制字段</p></div><pre id="message-json" hidden></pre><section id="joint-chart-wrap" hidden><h3>关节 / 夹爪数值快照</h3><p class="muted">数值原单位；无机构模型时不推断夹爪开合百分比</p><div id="joint-values"></div></section><div id="sample-warning" class="sample-warning" hidden></div><div id="downloads" class="downloads"></div></div></aside>
+    </div>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

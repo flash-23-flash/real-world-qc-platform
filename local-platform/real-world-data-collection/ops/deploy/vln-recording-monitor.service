@@ -1,0 +1,16 @@
+[Unit]
+Description=Read-only VLN recording monitor (inside recorder container)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=xr
+ExecStart=/usr/bin/docker exec ex001_turing-localization-1 /usr/bin/python3 /home/robot/flash/auto_pipeline/recording_monitor.py --api http://127.0.0.1:8081 --root /mnt/vln-external/vln-recordings --output /mnt/vln-external/.vln-recording-monitor --interval 5 --history-interval 10
+Restart=always
+RestartSec=10
+KillMode=control-group
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

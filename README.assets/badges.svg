@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="608" height="24" viewBox="0 0 608 24" role="img" aria-label="Python 3.10 · 数据 ROS 2 MCAP · 存储 SQLite · 导出 Parquet · 系统 Windows / Linux">
+  <title>Python 3.10 · ROS 2 MCAP · SQLite · Parquet · Windows / Linux</title>
+  <g font-family="Verdana,Arial,sans-serif" font-size="11" fill="#fff" text-anchor="middle">
+    <g><rect width="92" height="24" rx="4" fill="#285782"/><path d="M4 0h47v24H4q-4 0-4-4V4q0-4 4-4" fill="#374151"/><text x="26" y="16">Python</text><text x="72" y="16">3.10</text></g>
+    <g transform="translate(98)"><rect width="118" height="24" rx="4" fill="#23676e"/><path d="M4 0h47v24H4q-4 0-4-4V4q0-4 4-4" fill="#374151"/><text x="26" y="16">Input</text><text x="85" y="16">ROS 2 MCAP</text></g>
+    <g transform="translate(222)"><rect width="101" height="24" rx="4" fill="#3b5b87"/><path d="M4 0h45v24H4q-4 0-4-4V4q0-4 4-4" fill="#374151"/><text x="25" y="16">Store</text><text x="75" y="16">SQLite</text></g>
+    <g transform="translate(329)"><rect width="108" height="24" rx="4" fill="#704d84"/><path d="M4 0h46v24H4q-4 0-4-4V4q0-4 4-4" fill="#374151"/><text x="25" y="16">Export</text><text x="79" y="16">Parquet</text></g>
+    <g transform="translate(443)"><rect width="165" height="24" rx="4" fill="#30674d"/><path d="M4 0h48v24H4q-4 0-4-4V4q0-4 4-4" fill="#374151"/><text x="26" y="16">Host</text><text x="109" y="16">Windows / Linux</text></g>
+  </g>
+</svg>

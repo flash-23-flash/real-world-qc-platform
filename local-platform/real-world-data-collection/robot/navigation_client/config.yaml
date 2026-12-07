@@ -1,0 +1,119 @@
+service_url: http://PRIVATE_NETWORK_HOST:43818
+request_timeout_s: 240.0
+init_session_timeout_s: 10.0
+request_period_s: 1.0
+sync_tolerance_s: 0.15
+
+topics:
+  head_rgb: /camera_head_front/color/image_raw
+  head_depth: /camera_head_front/depth/image_raw
+  chassis_rgb: /camera_chassis_front/color/image_raw
+  chassis_depth: /camera_chassis_front/depth/image_raw
+  odom: /odom
+  tracked_pose: /tracked_pose
+
+# Resample live rays to the CX002 simulation pinhole intrinsics before HTTP.
+# Distortion is already small; exact depth-to-color reprojection remains a follow-up.
+camera_preprocess:
+  enabled: true
+  head_rgb:
+    source: {fx: 719.273193359375, fy: 719.4506225585938, cx: 644.1907958984375, cy: 356.6312255859375}
+    target: {fx: 482.3514404296875, fy: 482.40423583984375, cx: 321.4291076660156, cy: 241.84336853027344, width: 640, height: 480}
+  head_depth:
+    source: {fx: 153.2288818359375, fy: 153.2288818359375, cx: 158.30245971679688, cy: 98.6686019897461}
+    target: {fx: 482.3514404296875, fy: 482.40423583984375, cx: 321.4291076660156, cy: 241.84336853027344, width: 640, height: 480}
+  chassis_rgb:
+    source: {fx: 234.8050537109375, fy: 234.8050537109375, cx: 320.7297668457031, cy: 238.2916717529297}
+    target: {fx: 235.3131561279297, fy: 235.3131561279297, cx: 318.3318176269531, cy: 228.79954528808594, width: 640, height: 480}
+  chassis_depth:
+    source: {fx: 110.34468078613281, fy: 110.34468078613281, cx: 161.0223846435547, cy: 98.6493911743164}
+    target: {fx: 235.3131561279297, fy: 235.3131561279297, cx: 318.3318176269531, cy: 228.79954528808594, width: 640, height: 480}
+
+# Native real-camera calibration used before camera_preprocess.  This is fixed
+# deliberately: local-target filtering must not depend on CameraInfo delivery.
+# Head extrinsics were read live on robot 7 with lift=0.5999988 m,
+# head_pitch=0.5639954 rad and head_yaw=-0.0001831 rad.
+local_target_filter:
+  enabled: true
+  blocked_threshold_m: 0.1
+  min_depth_m: 0.3
+  max_depth_m: 2.5
+  depth_window_radius_px: 5
+  min_valid_pixels: 3
+  head_depth:
+    {width: 640, height: 400, fx: 305.950867, fy: 305.950867, cx: 322.745605, cy: 196.285126,
+     t_base_camera: [[-0.000183105, -0.917856282, 0.396912853, 0.196359546], [-0.999999983, 0.000168065, -0.000072677, 0.012316201], [0.0, -0.396912859, -0.917856297, 1.438640919], [0.0, 0.0, 0.0, 1.0]]}
+  # Live /camera_chassis_front/depth/camera_info on robot 7 (2026-08-18).
+  # Depth and RGB are a fixed chassis module; reuse the calibrated module pose.
+  chassis_depth:
+    {width: 640, height: 400, fx: 219.861083984375, fy: 219.861083984375, cx: 320.6690673828125, cy: 201.4517059326172,
+     t_base_camera: [[0.0, 0.342024043, 0.939691201, 0.295552589], [-1.0, 0.0, 0.0, -0.013500132], [0.0, -0.939691201, 0.342024043, 0.166208577], [0.0, 0.0, 0.0, 1.0]]}
+  head_rgb:
+    {width: 1280, height: 720, fx: 720.083435, fy: 720.101379, cx: 639.703491, cy: 353.442169,
+     t_base_camera: [[-0.000183105, -0.918013676, 0.396548682, 0.197127444], [-0.999999983, 0.000168093, -0.000072610, -0.000013939], [0.0, -0.396548688, -0.918013691, 1.436866793], [0.0, 0.0, 0.0, 1.0]]}
+  chassis_rgb:
+    {width: 640, height: 480, fx: 235.211823, fy: 235.211823, cx: 320.601013, cy: 230.616470,
+     t_base_camera: [[0.0, 0.342024043, 0.939691201, 0.295552589], [-1.0, 0.0, 0.0, -0.013500132], [0.0, -0.939691201, 0.342024043, 0.166208577], [0.0, 0.0, 0.0, 1.0]]}
+
+reference_path:
+  sampling_mode: fixed_count
+  fixed_count: 5
+  spacing_m: 3.0
+
+# Compute a collision-aware Nav2 path for the model reference only. This action
+# never starts NavigateToPose and never publishes robot velocity/trajectory.
+planning:
+  # static_grid reads the saved PGM and only generates a model reference path.
+  # Set backend: nav2 to restore /compute_path_to_pose with the live costmap.
+  backend: static_grid
+  # Reference-only A*: use the raw saved free-space grid. Collision avoidance
+  # remains the responsibility of the robot trajectory controller.
+  static_inflation_radius_m: 0.0
+  static_snap_radius_m: 1.0
+  static_allow_unknown: false
+  static_max_expansions: 2000000
+  action_name: /compute_path_to_pose
+  planner_id: ThetaStar
+  timeout_s: 15.0
+  tracked_pose_topic: /tracked_pose
+  # Nav2 may return an odom-frame path. Pair current map localization and odometry,
+  # convert the result to map, and reject visibly shifted/stale coordinate chains.
+  pose_sync_tolerance_s: 0.25
+  endpoint_tolerance_m: 0.75
+
+task:
+  type: pointnav
+  instruction: PointNav
+
+limits:
+  success_distance_m: 0.3
+  max_model_steps: 200
+
+logging:
+  directory: /home/robot/logs/internnav_client_v2
+  save_local_target_depth_debug: true
+
+debug:
+  state_directory: /home/robot/logs/internnav_client_v2/debug_state
+  camera_refresh_s: 0.2
+  optional_camera_refresh_s: 1.0
+  map_roots:
+    - /opt/xr/turing/map_data
+
+localization:
+  map_name: xuehua_8F_test
+  map_root: /opt/xr/turing/map_data
+  tracked_pose_max_age_s: 1.0
+
+execution:
+  trajectory_scale: 1.0
+  trajectory_tracker: vendor
+  forward_step_m: 0.25
+  turn_step_deg: 15.0
+  trajectory_position_tolerance_m: 0.15
+  trajectory_yaw_tolerance_deg: 10.0
+  # 最小重发间隔（秒）：距上次下发不足该值时，本步的 trajectory 不再重发，
+  # 让跟踪器继续跟当前这条 chunk（防抖 / 让 MPC 走完轨迹更多的点）。
+  # 每步仍照常推理，只是节流 publish；下次到点后用最新一条。动作/STOP 不受节流。
+  # 0.0 = 关闭（每步都下发，行为同以前）。
+  min_republish_interval_s: 0.0

@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>VLN 真机录制</title>
+<style>body{font-family:system-ui,"Microsoft YaHei";max-width:900px;margin:30px auto;background:#101820;color:#e8f0f5}label{display:block;margin:12px 0 4px;color:#a9bac8}input,textarea,select,button{width:100%;box-sizing:border-box;padding:10px;border:1px solid #3c5267;border-radius:6px;background:#1b2937;color:#fff}button{cursor:pointer;margin-top:12px;background:#337ab7}.danger{background:#9b3838}.card{border:1px solid #2c4053;border-radius:10px;padding:18px;margin-bottom:16px}.status{padding:10px;background:#172432;border-radius:6px;white-space:pre-wrap}.ok{color:#56da8f}.bad{color:#ff8b8b}</style>
+<h1>VLN 真机录制控制台</h1><p>只负责录包和元数据，不提供底盘遥控。</p>
+<div class="card"><label>任务类型</label><select id="task"><option>PointNav</option><option>ObjectNav</option></select><label>任务 ID</label><input id="taskid"><label>指令</label><input id="instruction"><label>操作员</label><input id="operator"><label>目标 JSON（可选）</label><textarea id="goal">{}</textarea><button onclick="verify()">1. 检查 ROS 话题</button><button onclick="start()">2. 开始录制</button><button class="danger" onclick="stop()">3. 停止并生成 manifest</button></div>
+<div class="card"><div id="status" class="status">等待操作…</div></div>
+<script>
+async function api(p,body){let r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):'{}'});let d=await r.json();document.querySelector('#status').textContent=JSON.stringify(d,null,2);return d}
+function val(id){return document.getElementById(id).value}
+function verify(){api('/api/verify')}
+function start(){let goal={};try{goal=JSON.parse(val('goal')||'{}')}catch(e){alert('目标 JSON 格式错误');return}api('/api/start',{task_type:val('task'),task_id:val('taskid'),instruction:val('instruction'),operator:val('operator'),goal})}
+function stop(){api('/api/stop',{termination_reason:'operator_stop'})}
+setInterval(()=>fetch('/api/status').then(r=>r.json()).then(d=>document.querySelector('#status').textContent=JSON.stringify(d,null,2)).catch(()=>{}),1500)
+</script>

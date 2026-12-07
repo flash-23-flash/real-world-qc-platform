@@ -1,0 +1,28 @@
+{
+  "_comment": "Recorder-side camera downsampling. ros2 bag record cannot drop frames, so the web recorder launches camera_decimator nodes at service startup and records the derived topics instead of the full-rate source streams. The decimator publishes the freshest frame per 1/rate_hz window: a faster source gives a clean rate_hz, a source at/below rate_hz passes through without spurious drops. 'out' is the final recorded topic name. For depth (compress_depth), the decimator writes an internal '<in>_10hz' topic that image_transport republishes as compressedDepth (16UC1 PNG) onto 'out'. Keep 'out' in sync with config/rec.conf. A per-camera 'hz' overrides rate_hz if a sensor needs a different target.",
+  "rate_hz": 10.0,
+  "cameras": [
+    {
+      "kind": "rgb",
+      "in": "/camera_head_front/color/image_raw/compressed",
+      "out": "/camera_head_front/color/compressed"
+    },
+    {
+      "kind": "rgb",
+      "in": "/camera_chassis_front/color/image_raw/compressed",
+      "out": "/camera_chassis_front/color/compressed"
+    },
+    {
+      "kind": "depth",
+      "compress_depth": true,
+      "in": "/camera_head_front/depth/image_raw",
+      "out": "/camera_head_front/depth/compressed"
+    },
+    {
+      "kind": "depth",
+      "compress_depth": true,
+      "in": "/camera_chassis_front/depth/image_raw",
+      "out": "/camera_chassis_front/depth/compressed"
+    }
+  ]
+}

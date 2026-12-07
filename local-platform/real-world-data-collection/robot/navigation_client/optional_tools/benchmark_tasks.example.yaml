@@ -1,0 +1,18 @@
+# Optional benchmark task template; not loaded by the runtime client.
+schema_version: "1.0"
+map_name: xuehua_7F
+defaults:
+  success_distance_m: 0.5
+  max_model_steps: 100
+  reference_sampling:
+    mode: fixed_count
+    fixed_count: 5
+tasks:
+  - id: xuehua7f_5_10m_l_001
+    source: manual_reviewed
+    distance_bucket: 5-10m
+    shape: L
+    start_pose: [0.0, 0.0, 0.0]
+    goal_pose: [0.0, 0.0, 0.0]
+    reference_path: []
+    notes: Replace poses and path with a Nav2-validated task from the dashboard.

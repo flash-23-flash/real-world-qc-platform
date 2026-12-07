@@ -1,0 +1,4 @@
+# Minimal screen-only profile for EX001 smoke test.
+# The compressed image stream is sufficient for rosbag -> MP4 replay.
+# If this topic is absent on the robot, replace it with a live CompressedImage topic.
+required	/camera_head_front/color/image_raw/compressed	sensor_msgs/msg/CompressedImage	head_rgb_model_input

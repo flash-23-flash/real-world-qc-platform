@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真机数据看板</title><link rel="stylesheet" href="/qc_analytics.css?v=review-cycle-20261112">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon">R</span><div><h1>真机数据看板</h1><p>REAL-WORLD DATA · 采集 / 标注 / 交付</p></div></div>
+  <nav aria-label="看板导航"><button data-tab="overview" class="on">数据总览</button><button data-tab="tags">TAG 分析</button><button data-tab="timeline">采集时间轴</button><button data-tab="records">录制明细</button></nav>
+  <a href="/" class="qc-link">进入质检 ↗</a>
+</header>
+<main>
+  <div class="page-heading"><div><span class="eyebrow">数据资产 / 真机采集</span><h2>从采集到可用数据</h2><p>基于已回流记录与质检标注，了解数据规模、覆盖情况和处理进度。</p></div><button id="refresh">↻ 刷新数据</button></div>
+  <section class="filters panel"><label>录制开始日期<input id="start" type="date"></label><span class="date-divider">—</span><label>录制结束日期<input id="end" type="date"></label><button id="apply" class="primary">应用筛选</button><button id="clearDates">全部日期</button><span id="state" class="muted" role="status">正在加载…</span></section>
+  <div data-view="overview">
+    <section id="cards" class="cards" aria-live="polite"></section>
+    <p class="section-note">统计范围为已接收记录，不包含机器上尚未回传的数据。人工确认与自动检查独立统计；已标注表示至少保存过一个任务段。</p>
+
+    <section class="panel" aria-labelledby="modelTitle">
+      <div class="section-heading"><h2 id="modelTitle">按机型统计</h2><span class="pill">按录制日期</span></div>
+      <div id="modelTotals" class="table-wrap" role="region" aria-label="各机型汇总">正在加载…</div>
+      <details><summary>查看各机型每日统计</summary><div id="modelDaily" class="table-wrap" role="region" aria-label="各机型每日统计"></div></details>
+    </section>
+
+    <section class="panel" aria-labelledby="shijiazhuangTitle">
+      <div class="section-heading"><h2 id="shijiazhuangTitle">石家庄采集数据 <span class="pill">全部批次</span></h2><a class="qc-link" href="/" target="_blank" rel="noopener">进入质检 ↗</a></div>
+      <p id="shijiazhuangSync" class="section-note" role="status">正在同步石家庄数据…</p>
+      <div id="shijiazhuangSummary" class="efficiency-summary"></div>
+      <p class="section-note">以下按实际采集日期（北京时间）统计，跟随上方录制日期筛选；人工通过、不通过、待确认分别统计。新增数据每 5 分钟扫描一次，看板自动刷新。</p>
+      <div id="shijiazhuangDaily" class="table-wrap" aria-label="石家庄每日采集与质检统计"></div>
+      <details><summary>查看全部采集批次</summary><div id="shijiazhuangBatches"></div></details>
+    </section>
+
+    <section class="panel efficiency-panel" aria-labelledby="efficiencyTitle">
+      <div class="section-heading"><div><h2 id="efficiencyTitle">每日采集与质检效率 <span id="efficiencyTarget" class="pill">团队目标 6 小时 / 天</span></h2><p class="section-note">采集按录制日期，质检按当前有效轮次完成日期，释放重审后重新计数；北京时间。此处日期独立于上方录制筛选，默认显示最近 14 天，包含零采集日。</p></div><span id="efficiencyLive" class="live-indicator" role="status">正在同步</span></div>
+      <div class="efficiency-filters"><label>统计开始日期<input id="efficiencyStart" type="date"></label><label>统计结束日期<input id="efficiencyEnd" type="date"></label><button id="efficiencyApply" type="button" class="primary">查看统计</button><button id="efficiencyRolling" type="button">最近 14 天</button><button id="efficiencyExport" type="button" disabled>导出日报 CSV</button><span id="efficiencyRange" class="section-note"></span></div>
+      <div id="efficiencySummary" class="efficiency-summary"></div>
+      <p id="efficiencyNote" class="section-note"></p>
+      <div id="efficiencyTable" class="table-wrap efficiency-table" tabindex="0" aria-label="每日采集与质检统计，可左右滚动">正在加载每日统计…</div>
+      <div class="grid-two efficiency-reasons">
+        <article><div class="section-heading"><h3>未采集时段的原因</h3><button id="efficiencyIdleLink" type="button">登记 / 补充原因</button></div><p id="efficiencyIdleNote" class="section-note"></p><div id="efficiencyIdleReasons" class="reason-list"></div><p class="section-note">原因来自现场登记；“未登记间隔”只统计同一机器人当天首末录制之间的空白，不包含整天未开机或未排班。多个机器人的时长分别累计，不能直接抵扣团队目标差额。</p></article>
+        <article><h3>质检不通过原因</h3><p id="efficiencyRejectedNote" class="section-note"></p><h4>典型原因统计 · 按数量排序</h4><p class="section-note">优先统计人工选择；未填原因的历史记录采用技术复核分类，并标明来源。技术复核不代表当时的人工驳回理由；多选原因分别计数。</p><div id="efficiencyTypicalReasons" class="reason-list"></div><details class="efficiency-evidence"><summary>人工填写明细</summary><div id="efficiencyHumanReasons" class="reason-list"></div></details><details class="efficiency-evidence"><summary>查看自动检查发现的问题</summary><p class="section-note">来自自动检查报告，仅作为排查线索，不代替人工拒绝原因；一条录制可能包含多种问题。</p><div id="efficiencyEvidenceReasons" class="reason-list"></div></details></article>
+      </div>
+    </section>
+
+    <section class="panel pointnav-panel" aria-labelledby="pointnavTitle">
+      <div class="conversion-progress"><div class="section-heading"><h2>录制格式转换 <span class="pill">按录制条数</span></h2><span id="navigationConversionHealth" class="live-indicator" role="status">正在同步</span></div><p class="section-note">质检确认后自动进入转换队列；转换完成的点导航任务继续执行下方自动标注。</p><div id="navigationConversionStats" class="conversion-counts"></div><p id="navigationConversionNote" class="section-note"></p></div>
+      <div class="section-heading"><h2 id="pointnavTitle">点导航自动标注 <span id="pointnavSummary" class="pill">正在加载</span></h2></div>
+      <p class="section-note">质检通过并转换完成后自动计算像素目标、局部目标和未来轨迹；历史数据自动补算。以下按当前录制日期筛选、按任务段统计。</p>
+      <p id="pointnavHealth" role="status"></p><div id="pointnavStats" class="idle-reasons"></div>
+      <p id="pointnavCoverage" class="section-note"></p>
+      <details><summary>查看自动标注进度、输出路径和异常</summary>
+        <div class="record-filters"><input id="pointnavSearch" placeholder="搜索录制、任务段或输出路径" aria-label="搜索自动标注"><select id="pointnavFilter" aria-label="筛选自动标注状态"><option value="">全部状态</option><option value="failed">计算失败</option><option value="running">计算中</option><option value="queued">等待计算</option><option value="completed">计算完成</option></select></div>
+        <p id="pointnavListCount" class="section-note"></p><div id="pointnavList"></div>
+      </details>
+    </section>
+    <section class="grid-two">
+      <article class="panel"><h2>人工质检进度 <span class="pill">按录制条数</span></h2><div id="review" class="bars empty">暂无数据</div></article>
+      <article class="panel"><h2>机器人采集分布 <span class="pill">条数 + 累计时长</span></h2><div id="robots" class="bars empty">暂无数据</div></article>
+    </section>
+    <section class="grid-two">
+      <article class="panel"><h2>导航任务类型 <span class="pill">按任务段</span></h2><div id="tasks" class="bars empty">暂无数据</div></article>
+      <article class="panel"><h2>物体导航类别 <span class="pill">按任务段</span></h2><div id="categories" class="bars empty">暂无数据</div></article>
+    </section>
+    <section class="panel"><h2>每日新增与处理进度</h2><p class="section-note">按北京时间的实际录制日期汇总；自动检查通过不等于人工确认完成。</p><div id="daily" class="daily empty">暂无数据</div></section>
+    <section class="panel reviewer-daily">
+      <div class="section-heading"><h2>每日质检员工作量</h2><span id="reviewDailySummary" class="pill">正在加载</span></div>
+      <div class="record-filters">
+        <label>质检开始日期 <input id="reviewDayStart" type="date"></label>
+        <label>质检结束日期 <input id="reviewDayEnd" type="date"></label>
+        <select id="reviewPerson" aria-label="质检员"><option value="">全部质检员</option></select>
+        <select id="reviewTask" aria-label="质检任务类别"><option value="">全部任务</option><option value="point_nav">点导航</option><option value="pick_trash">捡垃圾</option><option value="take_snacks">拿零食</option><option value="other">其他</option></select>
+      </div>
+      <p id="reviewDailyNote" class="muted">按北京时间的实际质检完成日期统计。</p>
+      <div id="reviewDailyTable" class="table-wrap">正在加载</div>
+    </section>
+    <details class="panel"><summary>自动检查与历史质量标签</summary><div class="grid-two detail-grid"><article><h2>检查异常 / 拒绝原因</h2><div id="failures" class="bars empty">暂无数据</div></article><article><h2>历史任务质量标签</h2><div id="quality" class="bars empty">暂无数据</div></article></div></details>
+  </div>
+  <div data-view="tags" hidden>
+    <section class="panel"><div class="section-heading"><div><h2>质检 TAG 覆盖与分布</h2><p class="section-note">沿用质检字段：场景、机器人、光照、跨房间、遮挡与动静态障碍物等。按任务段计数，多选项分别计数；未填写不推断为“否”或 0。</p></div><span id="tagSummary" class="pill"></span></div></section>
+    <section id="tagCards" class="tag-grid"></section>
+  </div>
+  <div data-view="timeline" hidden>
+    <section class="panel timeline-panel">
+      <div class="section-heading"><div><h2>每日录制时间轴</h2><p class="section-note">原始录制时间（北京时间）；颜色表示自动检查结果，人工拒绝优先显示为未通过。</p></div><label class="timeline-date-label">查看日期<input id="timelineDate" type="date" aria-label="选择时间轴日期"></label></div>
+      <div class="idle-toolbar"><label>机器人<select id="timelineRobot" aria-label="时间轴机器人"><option value="">全部机器人</option></select></label><button id="idleAdd" type="button" class="primary" disabled>＋ 登记空闲时段</button></div>
+      <div id="timelineSummary" class="timeline-summary"></div>
+      <div class="timeline-legend"><span><i class="legend-dot pass"></i>检查通过</span><span><i class="legend-dot fail"></i>检查未通过 / 人工拒绝</span><span><i class="legend-dot pending"></i>待检查</span><span><i class="legend-dot unknown"></i>其他</span><span><i class="idle-legend-dot"></i>已登记空闲（下行）</span></div>
+      <div id="episodeTimeline" class="episode-timeline empty">暂无可用的精确录制时间</div><div id="timelineRecords" class="timeline-records"></div>
+    </section>
+<section class="panel idle-panel">
+  <div class="section-heading"><div><h2>空闲原因统计 <span id="idleSummary" class="pill">正在加载</span></h2><p class="section-note">按上方日期与机器人统计已登记空闲；跨日记录仅计入当天时长。多台机器的时长分别累计。</p></div><button id="idleExport" type="button">导出空闲记录 CSV</button></div>
+  <p id="idleStatus" role="status" aria-live="polite"></p>
+  <div id="idleReasons" class="idle-reasons"></div>
+  <div id="idleList" class="idle-table-wrap"></div>
+  <details class="idle-gap-details"><summary>录制间隔参考 <span id="idleGapCount"></span></summary><p class="section-note">仅列出同一机器人当天录制之间、尚未登记且超过 1 分钟的间隔。间隔不代表故障，请核实后填写。</p><div id="idleGaps" class="idle-gaps"></div></details>
+</section>
+<dialog id="idleDialog" aria-labelledby="idleDialogTitle">
+  <form id="idleForm">
+    <div class="section-heading"><h2 id="idleDialogTitle">登记空闲时段</h2><button id="idleClose" type="button" aria-label="关闭登记窗口">×</button></div>
+    <p class="section-note">填写实际发生的时段，所有时间均为北京时间。没有录制的日期也可以登记。</p>
+    <div class="idle-form-grid">
+      <label>机器人编号<input id="idleRobot" list="idleRobotOptions" maxlength="80" required placeholder="选择或输入，例如 431"><datalist id="idleRobotOptions"></datalist></label>
+      <label>填报人<input id="idleActor" maxlength="80" required autocomplete="name" placeholder="请输入姓名"></label>
+      <label>开始时间（北京时间）<input id="idleStart" type="datetime-local" step="1" required></label>
+      <label>结束时间（北京时间）<input id="idleEnd" type="datetime-local" step="1" required></label>
+      <label class="idle-wide">空闲原因<select id="idleReason" required><option value="">请选择原因</option></select></label>
+      <label class="idle-wide">原因说明<textarea id="idleDetail" rows="3" maxlength="2000" placeholder="例如：无线网络断开，重连后恢复采集"></textarea></label>
+    </div>
+    <p id="idleDuration" class="section-note"></p><p id="idleFormError" role="alert"></p>
+    <div class="idle-form-actions"><button id="idleDelete" type="button" class="idle-danger" hidden>删除这条记录</button><button id="idleCancel" type="button">取消</button><button id="idleSave" class="primary" type="submit">保存空闲记录</button></div>
+  </form>
+</dialog>
+
+  </div>
+  <div data-view="records" hidden>
+    <section class="panel">
+      <div class="section-heading"><h2>录制明细 <span id="recordCount" class="pill"></span></h2><button id="exportCsv">导出筛选结果 CSV</button></div>
+      <div class="record-filters"><input id="recordSearch" aria-label="搜索录制" placeholder="搜索录制名称 / ID"><select id="modelFilter" aria-label="筛选机型"><option value="">全部机型</option><option>EX001</option><option>EX002</option><option>未识别机型</option></select><select id="robotFilter" aria-label="筛选机器人"><option value="">全部机器人</option></select><select id="reviewFilter" aria-label="筛选人工质检"><option value="">全部人工状态</option><option value="approved">已确认</option><option value="rejected">质检不通过</option><option value="draft">待确认</option></select></div>
+      <div id="records" class="table-wrap empty">暂无数据</div>
+    </section>
+  </div>
+  <footer>真机数据看板 · 空闲原因由现场填写</footer>
+</main>
+
+<script src="/qc_analytics.js?v=snapshot-20261130"></script>
+</body></html>

@@ -1,0 +1,9 @@
+minio>=7.2,<8
+imageio-ffmpeg>=0.5,<1
+cryptography>=42,<45
+mcap>=1.0,<2
+mcap-ros2-support>=0.5,<1
+zstandard>=0.22,<1
+lz4>=4.3,<5
+numpy>=1.24,<3
+Pillow>=10,<13

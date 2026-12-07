@@ -1,0 +1,19 @@
+[Unit]
+Description=InternNav real-world dashboard on port 8092
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=simple
+User=xr
+Group=xr
+Restart=always
+RestartSec=5
+ExecStartPre=/bin/sh -c 'until /usr/bin/docker inspect -f "{{.State.Running}}" ex001_turind_3d-navigation-1 2>/dev/null | /usr/bin/grep -qx true; do /bin/sleep 2; done'
+ExecStartPre=-/usr/bin/docker exec ex001_turind_3d-navigation-1 /usr/bin/pkill -f [d]ebug_dashboard.py
+ExecStart=/usr/bin/docker exec ex001_turind_3d-navigation-1 /bin/bash -lc 'cd /opt/xr/turing/user_deploy/internnav_client_realworld && exec ./run_dashboard_stack.sh --host 0.0.0.0 --port 8092'
+ExecStop=-/usr/bin/docker exec ex001_turind_3d-navigation-1 /usr/bin/pkill -f [d]ebug_dashboard.py
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,557 @@
+'use strict';
+(() => {
+  const $ = (id, root = document) => root.getElementById(id);
+  const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const compact = document.body.classList.contains('qc-only-platform');
+  const disclosure = (label, ...children) => { const box = node('details', 'qc-disclosure'); box.append(node('summary', '', label), ...children); return box; };
+  const panel = document.createElement('section');
+  panel.id = 'qc-workbench'; panel.className = 'panel qc-workbench';
+  panel.innerHTML = `
+    <div class="panel-head"><div><div class="eyebrow">QUALITY CONTROL / ANNOTATION</div><h2>质检与任务标注 <span id="qc-gate" class="pill">等待选择录制</span></h2><p>全量检查完成后，填写任务与导航区间，由质检员结合回放确认可用并提交转换。</p></div><button id="qc-reload" class="quiet">刷新质检</button></div>
+    <div class="qc-grid">
+      <section class="qc-card"><h3>自动完整性检查</h3><p class="qc-hint">每条已回传的完整录制都会自动排队执行全量检查，无需点击。画面与轨迹仍需人工复核。</p><div id="qc-auto-scan-state" class="qc-hint" role="status">等待后台检查状态…</div><div class="qc-actions"><button id="qc-scan-sample">快速检查</button><button id="qc-scan-full" class="quiet">重新全量检查</button></div><div id="qc-report" class="qc-report"><p class="empty">完整录制由后台自动检查，可先填写任务。</p></div></section>
+      <section class="qc-card qc-segment-card"><div class="qc-subhead"><div><h3>任务分段与人工标注</h3><p class="qc-hint">填写导航开始与结束，单位为录制起点后的秒数，可从回放游标填入；其他信息选填。</p></div><button id="qc-add-segment">添加任务段</button></div><div class="qc-meta-row"><label>标注员<input id="qc-author" maxlength="128" placeholder="姓名或工号"></label><label>文档状态<select id="qc-status"><option value="draft">草稿</option><option value="approved">审核通过</option></select></label><span id="qc-doc-meta" class="muted">未保存</span></div><div id="qc-segments"></div><div class="qc-actions"><button id="qc-save">保存草稿</button><button id="qc-approve" class="primary">保存并审核通过</button><button id="qc-history">版本历史</button></div><div id="qc-history-list" hidden></div></section>
+      <section class="qc-card"><h3>数据集版本与归档</h3><p class="qc-hint">报告确认、段落标注审核通过后生成不可变版本，原始 MCAP 保持只读。</p><div class="qc-actions"><input id="qc-version-label" maxlength="80" placeholder="版本标签，例如 vln_nav_2026-09-28"><button id="qc-publish" class="primary">生成归档版本</button></div><div id="qc-versions" class="qc-versions"><p class="empty">暂无归档版本</p></div></section>
+    </div><p class="qc-footnote">人工确认表示所选任务段可用，不会把未知或已有瑕疵标签自动改写为正常；原始 MCAP 保持只读。</p>`;
+  const anchor = $('annotation-panel'); if (anchor) anchor.insertAdjacentElement('afterend', panel);
+  const sharedNotice = node('div', 'qc-shared-notice');
+  sharedNotice.id = 'qc-shared-notice'; sharedNotice.hidden = true; sharedNotice.setAttribute('role', 'status');
+  panel.querySelector('.panel-head').insertAdjacentElement('afterend', sharedNotice);
+  const reviewNotes = node('section', 'qc-review-notes');
+  reviewNotes.id = 'qc-review-notes'; reviewNotes.hidden = true;
+  const reviewNotesHeading = node('h3', '', '复核记录');
+  reviewNotesHeading.id = 'qc-review-notes-heading';
+  reviewNotes.setAttribute('aria-labelledby', reviewNotesHeading.id);
+  const reviewNotesBody = node('p', 'qc-review-notes-body');
+  reviewNotesBody.id = 'qc-review-notes-body';
+  reviewNotes.append(reviewNotesHeading, reviewNotesBody);
+  sharedNotice.insertAdjacentElement('afterend', reviewNotes);
+  if (compact) {
+    panel.querySelector('.eyebrow').textContent = 'CHECK → LABEL → SUBMIT';
+    panel.querySelector('.panel-head p').textContent = '检查数据、标注任务、提交审核；合格后自动转换 Episode。';
+    const cards = panel.querySelectorAll('.qc-grid > .qc-card');
+    cards[0].querySelector('h3').textContent = '1. 自动检查';
+    cards[0].querySelector('.qc-actions').append(disclosure('快速初筛', $('qc-scan-sample')));
+    cards[1].querySelector('h3').textContent = '2. 标注任务';
+    cards[1].querySelector('.qc-hint').textContent = '填写任务和导航区间；时间为录制起点后的秒数，可直接取回放游标。';
+    const meta = cards[1].querySelector('.qc-meta-row');
+    const submit = cards[1].querySelector('.qc-actions');
+    submit.classList.add('qc-submit-actions');
+    submit.prepend(node('strong', 'qc-submit-label', '3. 提交'), $('qc-doc-meta'));
+    const metadata = disclosure('标注信息与历史', meta, $('qc-history'), $('qc-history-list'));
+    metadata.classList.add('qc-document-details');
+    cards[1].append(metadata);
+    const archive = disclosure('高级：数据集版本与归档', ...cards[2].children);
+    archive.classList.add('qc-card', 'qc-archive-details');
+    cards[2].replaceWith(archive);
+    panel.querySelector('.qc-footnote').textContent = '全量检查完成后，由质检员确认任务段可用并提交转换；补充标签选填。文件损坏等导致无法转换的问题仍需处理，原始 MCAP 保持只读。';
+  }
+  const segRoot = $('qc-segments');
+  // Approval is decided by the atomic completion action, never a form dropdown.
+  $('qc-status').closest('label').hidden = true;
+  $('qc-approve').textContent = '确认人工复核并转换';
+  $('qc-approve').insertAdjacentElement('beforebegin', node('small', 'qc-hint', '完成全量检查、填写任务与导航起止后，点击确认即可提交转换。确认表示你已结合画面和轨迹判断这些任务段可用；补充信息选填，已有问题记录会保留。'));
+  let selectedId = null, docVersion = 0, documentData = {segments: []}, busy = false, csrfToken = '', reportRevision = null;
+  let currentReport = null;
+  let initiatedScan = null;
+  let dirty = false, loadGeneration = 0, operatorName = '', reportStamp = '', loaded = false, scanRunning = false, scanPollBusy = false, scanStamp = '';
+  // Local recovery never submits or approves a document. Keep the original
+  // server revisions so a restored draft cannot overwrite a colleague's work.
+  const draftPrefix = 'vln.qc.draft.v1:';
+  // getRandomValues also works on the company's plain-HTTP endpoint.
+  const newDraftId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), part => part.toString(16).padStart(8, '0')).join('');
+  const drafts = new Map();
+  let reviewerId = '', activeDraft = null, draftReportRevision = null, durableDraft = false, draftWriteKey = null;
+  try { reviewerId = localStorage.getItem('vln.qc.declared-reviewer.v1') || ''; } catch (_) {}
+  const draftTools = disclosure('本机草稿与恢复');
+  draftTools.id = 'qc-local-drafts'; draftTools.hidden = true;
+  const draftPicker = document.createElement('select'); draftPicker.id = 'qc-draft-picker'; draftPicker.setAttribute('aria-label', '本机草稿版本');
+  const restoreDraftButton = node('button', 'quiet', '恢复所选草稿'); restoreDraftButton.id = 'qc-restore-draft';
+  const exportDraftButton = node('button', 'quiet', '下载草稿备份'); exportDraftButton.id = 'qc-export-draft';
+  const discardDraftButton = node('button', 'quiet', '放弃当前本机草稿'); discardDraftButton.id = 'qc-discard-draft';
+  draftTools.append(node('p', 'qc-hint', '自动保存在当前浏览器，尚未同步给同事。换电脑前请点击“保存草稿”；清理浏览器数据会删除本机备份。'), draftPicker, restoreDraftButton, exportDraftButton, discardDraftButton);
+  $('qc-segments').parentElement.append(draftTools);
+  const draftGroup = (sid = selectedId, owner = reviewerId) => `${draftPrefix}${encodeURIComponent(sid)}:${encodeURIComponent(owner)}:`;
+  function localDrafts() {
+    const group = draftGroup();
+    try {
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index); if (!key?.startsWith(group)) continue;
+        try {
+          const value = JSON.parse(localStorage.getItem(key));
+          if (value?.schema === 1 && value.session_id === selectedId && value.reviewer_id === reviewerId &&
+              Number.isInteger(value.version) && value.version >= 0 && Array.isArray(value.document?.segments) &&
+              value.document.segments.every(segment => segment && typeof segment === 'object' && !Array.isArray(segment)) &&
+              typeof value.revision === 'string' && Number.isFinite(value.saved_at)) {
+            value.parents = Array.isArray(value.parents) ? value.parents.filter(parent => typeof parent?.key === 'string' && parent.key.startsWith(group) && typeof parent.revision === 'string') : [];
+            const memory = drafts.get(key);
+            if (!memory || memory.durable || value.saved_at > memory.saved_at) drafts.set(key, {...value, key, durable: true});
+          }
+        } catch (_) { /* Keep unreadable storage intact; never replace server data with it. */ }
+      }
+    } catch (_) { /* In-memory fallback remains available if storage is disabled. */ }
+    const values = [...drafts.values()].filter(value => value.key.startsWith(group));
+    const superseded = new Set(values.flatMap(value => (value.parents || []).map(parent => `${parent.key}|${parent.revision}`)));
+    return values.filter(value => !superseded.has(`${value.key}|${value.revision}`)).sort((a, b) => b.saved_at - a.saved_at);
+  }
+  function renderDraftTools() {
+    const values = localDrafts(); draftTools.hidden = !values.length && !dirty;
+    draftPicker.replaceChildren(...values.map(value => { const option = node('option', '', `${new Date(value.saved_at).toLocaleString('zh-CN', {hour12: false})} · 基于 v${value.version}${value.key === activeDraft?.key ? ' · 当前' : ''}`); option.value = value.key; return option; }));
+    if (activeDraft) draftPicker.value = activeDraft.key;
+    draftPicker.hidden = restoreDraftButton.hidden = values.length < 2;
+  }
+  function draftMeta() {
+    $('qc-doc-meta').textContent = durableDraft ? `草稿已保存在本机 · 未同步 · 基于 v${docVersion}` : `本机保存失败，请点击“保存草稿”或下载备份 · 基于 v${docVersion}`;
+  }
+  function persistDraft() {
+    if (!dirty || !loaded || !selectedId) return durableDraft;
+    const value = structuredClone(collect());
+    if (activeDraft?.durable && activeDraft.version === docVersion &&
+        activeDraft.report_revision === draftReportRevision && JSON.stringify(activeDraft.document) === JSON.stringify(value)) {
+      try { if (JSON.parse(localStorage.getItem(activeDraft.key))?.revision === activeDraft.revision) return true; } catch (_) {}
+    }
+    const key = draftWriteKey || `${draftGroup()}${newDraftId()}`;
+    draftWriteKey = key;
+    const parents = [...(activeDraft?.parents || [])];
+    if (activeDraft && activeDraft.key !== key) parents.push({key: activeDraft.key, revision: activeDraft.revision});
+    const entry = {schema: 1, session_id: selectedId, reviewer_id: reviewerId, version: docVersion,
+      report_revision: draftReportRevision, saved_at: Date.now(), revision: newDraftId(), document: value, parents};
+    durableDraft = false;
+    try { localStorage.setItem(key, JSON.stringify(entry)); durableDraft = true; }
+    catch (_) {
+      // If a quota error left an older snapshot in this slot, retain its exact
+      // revision as an ancestor for cleanup only after server save succeeds.
+      try {
+        const previous = JSON.parse(localStorage.getItem(key));
+        if (previous?.revision && !parents.some(parent => parent.key === key && parent.revision === previous.revision)) parents.push({key, revision: previous.revision});
+      } catch (_) {}
+    }
+    activeDraft = {...entry, key, durable: durableDraft}; drafts.set(key, activeDraft);
+    draftMeta(); renderDraftTools(); return durableDraft;
+  }
+  function removeDraftBranch(entry) {
+    if (!entry) return;
+    for (const ref of [{key: entry.key, revision: entry.revision}, ...(entry.parents || [])]) {
+      if (!ref.key.startsWith(draftGroup(entry.session_id, entry.reviewer_id))) continue;
+      try { if (JSON.parse(localStorage.getItem(ref.key))?.revision === ref.revision) localStorage.removeItem(ref.key); } catch (_) {}
+      if (drafts.get(ref.key)?.revision === ref.revision) drafts.delete(ref.key);
+    }
+  }
+  function markDirty() {
+    if (!dirty) draftReportRevision = reportRevision;
+    dirty = true; persistDraft();
+  }
+  function sharedChanged() { document.dispatchEvent(new CustomEvent('vln:qc-saved', {detail: {session_id: selectedId}})); }
+  function defaultOperator() { return window.VLNQCCollaboration?.operator?.()?.name || operatorName || ''; }
+  function fillOperator(force = false) {
+    for (const id of ['qc-author', 'qc-reviewer']) { const control = $(id); if (control && (force || !control.value)) control.value = defaultOperator(); }
+  }
+  const edited = event => {
+    if (event.target.matches('[data-key], #qc-author, #qc-status')) markDirty();
+  };
+  panel.addEventListener('input', edited); panel.addEventListener('change', edited);
+  const api = suffix => `/api/timeline/${encodeURIComponent(selectedId)}${suffix}`;
+  async function request(url, options = {}) { const response = await fetch(url, {cache: 'no-store', ...options}); let body = {}; try { body = await response.json(); } catch (_) {} if (!response.ok) throw new Error(body.error || body.message || `HTTP ${response.status}`); return body; }
+  function status(text, cls = '') { const badge = $('qc-gate'); if (badge) { badge.textContent = text; badge.className = `pill ${cls}`; } }
+  function setBusy(value) { busy = value; panel.querySelectorAll('button,input,select,textarea').forEach(control => { control.disabled = value || !selectedId || !loaded; }); if (!value) $('qc-reload').disabled = false; if (scanRunning) ['qc-scan-sample', 'qc-scan-full'].forEach(id => { $(id).disabled = true; }); }
+  function cursor() { const value = Number($('jump-time')?.value); return Number.isFinite(value) ? value : 0; }
+  function input(label, key, value, type = 'text', attrs = {}) { const wrap = node('label', 'qc-field'); wrap.append(node('span', '', label)); const c = document.createElement(type === 'textarea' ? 'textarea' : 'input'); if (type !== 'textarea') c.type = type; c.dataset.key = key; c.value = value ?? ''; Object.entries(attrs).forEach(([k, v]) => c.setAttribute(k, v)); wrap.append(c); return wrap; }
+  function select(label, key, value, choices) { const wrap = node('label', 'qc-field'); wrap.append(node('span', '', label)); const c = document.createElement('select'); c.dataset.key = key; choices.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; c.append(o); }); c.value = value || choices[0][0]; wrap.append(c); return wrap; }
+  function checkbox(label, key, value) { const wrap = node('label', 'qc-check'); const c = document.createElement('input'); c.type = 'checkbox'; c.dataset.key = key; c.checked = value === true; c.indeterminate = value == null; wrap.append(c, node('span', '', label)); return wrap; }
+  function controlValue(control) { return control.type === 'checkbox' ? (control.indeterminate ? null : control.checked) : control.type === 'number' ? (control.value === '' ? null : Number(control.value)) : control.value; }
+  const tasks = [['ObjectNav','ObjectNav 物体导航'],['PointNav','PointNav 点导航']];
+  const supportedTask = value => tasks.some(([task]) => task === value);
+  // Keep historical annotations inspectable/editable as drafts. Do not silently
+  // remap a legacy task to the first currently supported option.
+  const taskChoices = value => value && !supportedTask(value) ? [...tasks, [value, `${value} · 历史类型（当前不支持）`]] : tasks;
+  let objectCategories = null;
+  async function loadObjectCategories() {
+    if (objectCategories) return;
+    const data = await request('/objectnav_categories.json');
+    if (!Array.isArray(data.categories) || data.categories.length !== 137 || data.categories.some((item, index) => item.id !== index || !item.en || !item.zh)) throw new Error('ObjectNav 类别表加载失败，请刷新或联系管理员');
+    objectCategories = data.categories;
+  }
+  function categorySelection(segment) {
+    const id = segment.object_category_id ?? segment.category_id;
+    if (Number.isInteger(id) && objectCategories?.some(item => item.id === id)) return String(id);
+    // Never guess an ID for existing free-text annotations, even exact spellings.
+    return segment.category_is_custom || segment.object_category || segment.category ? 'other' : '';
+  }
+  function categoryFields(card) {
+    const choice = card.querySelector('[data-key="object_category_choice"]').value;
+    const custom = card.querySelector('[data-key="object_category"]').value.trim();
+    const entry = choice !== '' && choice !== 'other' ? objectCategories.find(item => String(item.id) === choice) : null;
+    const name = entry ? entry.en : choice === 'other' ? custom : '';
+    return {category: name, object_category: name, category_id: entry?.id ?? null,
+      object_category_id: entry?.id ?? null, category_en: entry?.en || '', category_zh: entry?.zh || '',
+      category_is_custom: choice === 'other', object_category_custom: custom};
+  }
+  function pixelFields(card) {
+    const camera = card.querySelector('[data-key="pixel_goal_camera"]')?.value.trim() || '';
+    const xRaw = card.querySelector('[data-key="pixel_goal_x"]')?.value ?? '';
+    const yRaw = card.querySelector('[data-key="pixel_goal_y"]')?.value ?? '';
+    const x = xRaw === '' ? null : Number(xRaw), y = yRaw === '' ? null : Number(yRaw);
+    const source = card.querySelector('[data-key="pixel_goal_source"]')?.value || '';
+    const confidenceRaw = card.querySelector('[data-key="pixel_goal_confidence"]')?.value ?? '';
+    const confidence = confidenceRaw === '' ? null : Number(confidenceRaw);
+    const hasPoint = camera && Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0;
+    // Keep the timestamp selected by the replay image picker.  Without it a
+    // converter could not associate this point with one retained frame
+    // without guessing, so preserving it is part of the annotation contract.
+    const previous = card.__pixelGoal || {};
+    const timestamp = Number.isFinite(Number(previous.timestamp_s)) ? Number(previous.timestamp_s) : null;
+    const point = hasPoint ? {camera, x: Math.round(x), y: Math.round(y), source: source || 'human',
+      confidence: Number.isFinite(confidence) ? confidence : null, timestamp_s: timestamp} : null;
+    card.__pixelGoal = point || {};
+    return {pixel_goal: point, pixel_goal_camera: camera, pixel_goal_x: hasPoint ? Math.round(x) : null,
+      pixel_goal_y: hasPoint ? Math.round(y) : null, pixel_goal_source: source,
+      pixel_goal_confidence: Number.isFinite(confidence) ? confidence : null};
+  }
+  function addCategorySearch(picker, selected) {
+    const selectControl = picker.querySelector('[data-key="object_category_choice"]');
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'qc-category-search';
+    search.placeholder = '搜索类别 / 英文 / 中文 / ID';
+    search.setAttribute('aria-label', '搜索 ObjectNav 类别');
+    const filter = () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      const current = selectControl?.value || selected || '';
+      for (const option of [...(selectControl?.options || [])]) {
+        const text = `${option.value} ${option.textContent || ''}`.toLocaleLowerCase();
+        option.hidden = Boolean(query) && option.value !== current && !text.includes(query);
+      }
+      if (current && [...(selectControl?.options || [])].some(option => option.value === current && !option.hidden)) selectControl.value = current;
+    };
+    search.addEventListener('input', filter);
+    picker.append(search);
+    return search;
+  }
+  function renderReviewNotes(document) {
+    const notes = typeof document?.notes === 'string' ? document.notes.trim() : '';
+    // Simplify the visible header only. Preserve original evidence/attribution
+    // in documentData so displaying or saving a draft cannot change QC results.
+    reviewNotesBody.textContent = notes.replace(
+      /^(\d{4}-\d{2}-\d{2}｜flash) 委托的 AI 辅助质检（不是 flash 本人已观看全片的声明）$/gm,
+      '$1 质检记录'
+    );
+    reviewNotes.hidden = !notes;
+  }
+  function renderSegments() {
+    segRoot.replaceChildren(); const segments = documentData.segments || [];
+    if (!segments.length) { segRoot.append(node('p', 'empty qc-empty', '还没有任务段。长轨迹包含多个目标时，请拆成多个连续片段。')); return; }
+    segments.forEach((segment, index) => {
+      const card = node('article', 'qc-segment'); const head = node('div', 'qc-segment-head'); head.append(node('strong', '', `任务段 ${index + 1}`)); const remove = node('button', 'quiet qc-remove', '删除'); remove.type = 'button'; remove.onclick = () => { collect(); documentData.segments.splice(index, 1); renderSegments(); markDirty(); }; head.append(remove); card.append(head);
+      // Keep the timestamp metadata while controls are re-rendered.  It is
+      // required to attach a pixel point to one captured frame safely.
+      card.__pixelGoal = segment.pixel_goal || {};
+      const categoryChoice = categorySelection(segment);
+      // Keep the native select for keyboard/accessibility, with a searchable
+      // filter so the 137-category ObjectNav list remains usable.
+      const categoryPicker = select('ObjectNav 类别', 'object_category_choice', categoryChoice, [['', '请选择目标类别'], ...objectCategories.map(item => [String(item.id), `${item.id} · ${item.en} · ${item.zh}`]), ['other', '其他（自定义填写）']]);
+      categoryPicker.append(node('small', 'qc-hint', '类别用于训练标签；列表外选择“其他”。Unknown（0）不是“拿不准”的替代项。'));
+      addCategorySearch(categoryPicker, categoryChoice);
+      const customCategory = segment.object_category_custom ?? (categoryChoice === 'other' ? segment.object_category || segment.category || '' : '');
+      const main = node('div', 'qc-fields'); main.append(select('任务类型', 'task_type', segment.task_type, taskChoices(segment.task_type)), input('导航指令 / 目标描述', 'instruction', segment.instruction, 'text', {maxlength: '16000'}), categoryPicker, input('其他物体类别（请填写具体名称）', 'object_category', customCategory, 'text', {maxlength: '128'}), input('操作任务指令（选填）', 'manipulation_instruction', segment.manipulation_instruction, 'textarea', {rows: '2', maxlength: '16000', placeholder: '例如：从零食架拿一包饼干放入篮子；无操作请留空'}), input('Person 目标标识（如 person-01）', 'person_target_id', segment.person_target_id || segment.person?.target_id, 'text', {maxlength: '128'}), input('Person 性别', 'person_gender', segment.person_gender || segment.person?.gender, 'text', {maxlength: '128'}), input('上衣描述', 'person_upper', segment.person_upper || segment.person?.upper_clothing, 'text', {maxlength: '128'}), input('裤装描述', 'person_lower', segment.person_lower || segment.person?.lower_clothing, 'text', {maxlength: '128'}));
+      const pixel = segment.pixel_goal || {};
+      main.append(input('目标像素相机（点击回放图像可自动填写）', 'pixel_goal_camera', pixel.camera, 'text', {maxlength: '160'}), input('目标像素 X', 'pixel_goal_x', pixel.x ?? '', 'number', {min: '0', step: '1'}), input('目标像素 Y', 'pixel_goal_y', pixel.y ?? '', 'number', {min: '0', step: '1'}), select('像素标注来源', 'pixel_goal_source', pixel.source || '', [['', '未标注'], ['human', '人工点选'], ['ai', 'AI 建议（待确认）']]), input('AI 置信度（选填）', 'pixel_goal_confidence', pixel.confidence ?? '', 'number', {min: '0', max: '1', step: '0.01'}));
+      card.append(main);
+      const markers = node('div', 'qc-markers'); [['nav_start','Nav_Start'],['nav_stop','Nav_Stop']].forEach(([key, label]) => { const box = node('div', 'qc-marker'); const captions = {nav_start: '导航开始 · Nav_Start', nav_stop: '导航结束 · Nav_Stop'}; box.append(node('span', '', compact ? captions[key] || label : label)); const time = document.createElement('input'); time.type = 'number'; time.step = '0.001'; time.min = '0'; time.dataset.key = key; time.value = segment[key] ?? segment.markers?.[label] ?? ''; const set = node('button', 'quiet', '取当前游标'); set.type = 'button'; set.onclick = () => { time.value = cursor().toFixed(3); segment[key] = Number(time.value); markDirty(); }; time.oninput = () => { segment[key] = time.value === '' ? null : Number(time.value); }; box.append(time, set); markers.append(box); }); card.append(markers);
+      if (compact) {
+        main.classList.add('qc-task-fields');
+        main.querySelector('[data-key="instruction"]').closest('label').classList.add('qc-instruction-field');
+        main.querySelector('[data-key="manipulation_instruction"]').closest('label').classList.add('qc-instruction-field');
+      }
+      const checks = node('div', 'qc-checks'); checks.append(checkbox('目标在视野中', 'stop_object_visible', segment.stop_object_visible), checkbox('机械臂可达', 'stop_reachable', segment.stop_reachable), checkbox('经过窄道（机器人宽度+20cm以内）', 'narrow_passage', segment.narrow_passage), checkbox('跨房间', 'cross_room', segment.cross_room)); card.append(checks);
+      const tags = node('div', 'qc-fields'); tags.append(select('房间类型', 'room_type', segment.room_type, [['','请选择'],['living_room','客厅'],['bedroom','卧室'],['kitchen','厨房'],['bathroom','卫生间'],['balcony','阳台'],['entrance','玄关'],['storage','储物间'],['office','办公区'],['corridor','走廊'],['other','其他']]), input('动态障碍物数量', 'dynamic_obstacle_count', segment.dynamic_obstacle_count ?? '', 'number', {min: '0', step: '1'}), input('静态障碍物数量', 'static_obstacle_count', segment.static_obstacle_count ?? '', 'number', {min: '0', step: '1'}), select('光照', 'lighting', segment.lighting, [['','请选择'],['natural','自然光'],['artificial','灯光'],['mixed','混合'],['unknown','未知']]), select('亮度', 'brightness', segment.brightness, [['','请选择'],['strong','强'],['medium','中'],['weak','弱'],['unknown','未知']])); if (compact) card.append(node('h4', 'qc-field-heading', '场景信息')); card.append(tags);
+      const qual = node('div', 'qc-fields'); qual.append(select('质量结论', 'quality', segment.quality, [['pending','待质检'],['normal','正常'],['flawed','瑕疵'],['error','错误（碰撞）']]), checkbox('存在碰撞', 'collision', segment.collision ?? segment.review?.collision), checkbox('存在卡顿 / 停顿', 'stalled', segment.stalled ?? segment.review?.pause), checkbox('路径非最优', 'non_optimal_path', segment.non_optimal_path ?? (typeof segment.review?.path_optimal === 'boolean' ? !segment.review.path_optimal : null)), input('质检说明 / 证据', 'quality_notes', segment.quality_notes, 'textarea', {rows: '2', maxlength: '4000'})); card.append(qual);
+      if (compact) {
+        qual.classList.add('qc-quality-fields');
+        qual.querySelector('[data-key="quality_notes"]').closest('label').classList.add('qc-quality-notes');
+        qual.insertAdjacentElement('beforebegin', node('h4', 'qc-field-heading', '质量结论'));
+      }
+      const supplementary = disclosure('补充信息（选填，不影响提交）');
+      supplementary.classList.add('qc-supplementary-details');
+      supplementary.append(node('p', 'qc-hint', '场景与质量标签只记录已知事实；方框中的横线表示尚未确认。无需逐项勾选，已有标签不会被人工确认自动改写。'));
+      for (const key of ['person_target_id', 'person_gender', 'person_upper', 'person_lower']) supplementary.append(main.querySelector(`[data-key="${key}"]`).closest('label'));
+      // Existing manipulation timestamps stay in documentData for audit/recovery;
+      // they are no longer editable or conversion prerequisites in this form.
+      if (segment.manu_start != null || segment.manu_stop != null || segment.markers?.Manu_Start != null || segment.markers?.Manu_Stop != null) supplementary.append(node('p', 'qc-hint', '历史操作时间已保留，不参与本次提交校验。'));
+      card.querySelectorAll('.qc-field-heading').forEach(heading => heading.remove());
+      supplementary.append(checks, tags, qual); card.append(supplementary);
+      const syncTaskFields = () => {
+        const taskType = card.querySelector('[data-key="task_type"]').value;
+        card.querySelector('[data-key="manipulation_instruction"]').closest('label').hidden = taskType !== 'ObjectNav';
+        card.querySelector('[data-key="object_category"]').closest('label').hidden = taskType !== 'ObjectNav' || card.querySelector('[data-key="object_category_choice"]').value !== 'other';
+        // Keep all controls and their values in the DOM for saving and task switches.
+        for (const key of ['object_category_choice', 'stop_object_visible', 'stop_reachable']) card.querySelector(`[data-key="${key}"]`).closest('label').hidden = taskType !== 'ObjectNav';
+        for (const key of ['pixel_goal_camera', 'pixel_goal_x', 'pixel_goal_y', 'pixel_goal_source', 'pixel_goal_confidence']) card.querySelector(`[data-key="${key}"]`).closest('label').hidden = taskType !== 'ObjectNav';
+        for (const key of ['person_target_id', 'person_gender', 'person_upper', 'person_lower']) card.querySelector(`[data-key="${key}"]`).closest('label').hidden = taskType !== 'PersonFollowing';
+      };
+      card.querySelectorAll('[data-key]').forEach(c => c.oninput = () => { const key = c.dataset.key; if (key === 'object_category' || key === 'object_category_choice') Object.assign(segment, categoryFields(card)); else if (key.startsWith('pixel_goal_')) Object.assign(segment, pixelFields(card)); else segment[key] = controlValue(c); if (key === 'task_type' || key === 'object_category_choice') syncTaskFields(); }); syncTaskFields(); segRoot.append(card);
+    });
+  }
+  document.addEventListener('vln:pixel-pick', event => {
+    const detail = event.detail || {};
+    if (!selectedId || !loaded || !detail.camera || !Number.isFinite(detail.x) || !Number.isFinite(detail.y)) return;
+    const t = Number(detail.t);
+    const index = (documentData.segments || []).findIndex(segment => segment.task_type === 'ObjectNav' &&
+      Number.isFinite(segment.nav_start) && Number.isFinite(segment.nav_stop) &&
+      Number.isFinite(t) && t >= segment.nav_start && t <= segment.nav_stop) >= 0
+      ? (documentData.segments || []).findIndex(segment => segment.task_type === 'ObjectNav' &&
+        Number.isFinite(segment.nav_start) && Number.isFinite(segment.nav_stop) && t >= segment.nav_start && t <= segment.nav_stop)
+      : (documentData.segments || []).findIndex(segment => segment.task_type === 'ObjectNav');
+    if (index < 0) { status('请先添加 ObjectNav 任务段，再点选目标像素', 'warning'); return; }
+    const segment = documentData.segments[index];
+    segment.pixel_goal = {camera: String(detail.camera), x: Math.round(detail.x), y: Math.round(detail.y),
+      source: 'human', confidence: null, timestamp_s: Number.isFinite(t) ? t : null,
+      image_width: Number.isFinite(detail.width) ? Math.round(detail.width) : null,
+      image_height: Number.isFinite(detail.height) ? Math.round(detail.height) : null};
+    renderSegments(); markDirty();
+    status(`已记录任务段 ${index + 1} 的目标像素：${segment.pixel_goal.x}, ${segment.pixel_goal.y}`, 'ready');
+  });
+  function renderReport(report) {
+    currentReport = report;
+    reportRevision = report?.report_revision || null;
+    const root = $('qc-report'); root.replaceChildren(); if (!report) { root.append(node('p', 'empty', '后台将自动检查完整录制；等待时可先填写任务。')); $('qc-auto-scan-state').textContent = '等待自动检查排队，无需手动点击'; return; }
+    const state = report.overall_status || report.status || 'needs_review';
+    const humanConfirmed = state === 'pass' && report.review_policy === 'human-confirm-v2' && !!report.reviewed_by;
+    const label = humanConfirmed ? '人工已确认' : ({pass: '通过', fail: '未通过（有失败项）', error: '检查异常', needs_review: '待人工核验', running: '检查中'}[state] || state);
+    $('qc-auto-scan-state').textContent = state === 'running' ? '后台全量检查中，可继续查看画面和填写任务' : state === 'error' ? `自动检查异常：${report.scan_error || '请查看详情并重试'}` : report.mode === 'full' ? `全量检查已完成 · ${label}（已有报告直接复用）` : '当前为初筛报告，后台将补充全量检查';
+    status(humanConfirmed ? '人工复核已确认；自动检查结果保留如下' : `自动检查：${label}`, state === 'pass' ? 'ready' : ['fail', 'error'].includes(state) ? 'error' : 'warning');
+    const checks = report.checks || [];
+    const passed = checks.filter(item => ['pass', 'passed'].includes(item.status));
+    const summary = node('div', 'qc-report-summary'); summary.append(node('strong', '', label), node('span', '', compact ? `${passed.length} 项通过 · ${checks.length - passed.length} 项待处理` : `模式：${report.mode || '未知'} · ${report.created_at || ''}`)); root.append(summary);
+    if (checks.length) {
+      const list = node('div', 'qc-check-list'); const passedList = node('div', 'qc-check-list');
+      checks.forEach(item => { const result = item.status || 'needs_review'; const row = node('div', 'qc-check-row'); row.append(node('span', '', item.label || item.name || '检查项'), node('b', `qc-state ${result}`, {pass: '通过', passed: '通过', fail: '失败', needs_review: '待核验'}[result] || result), node('small', '', item.message || '')); (compact && ['pass', 'passed'].includes(result) ? passedList : list).append(row); });
+      if (list.children.length) root.append(list);
+      if (passedList.children.length) root.append(disclosure(`已通过检查（${passedList.children.length} 项）`, passedList));
+    }
+    const flags = report.flags || []; if (flags.length) { const ul = node('ul', 'qc-flags'); flags.forEach(flag => { const text = typeof flag === 'string' ? flag : (flag.message || JSON.stringify(flag)); ul.append(node('li', '', text.replace(/^\[AI辅助初筛\]\s*/, '[初筛] '))); }); root.append(ul); }
+    if (!compact && report.topic_stats) root.append(node('pre', 'qc-json', JSON.stringify(report.topic_stats, null, 2)));
+    const manual = report.manual_checks || [];
+    const reportReviewed = humanConfirmed || (state === 'pass' && manual.every(item => item.status === 'pass'));
+    if (reportReviewed && !dirty && documentData.status === 'approved' && documentData.segments?.length) {
+      root.append(node('p', 'qc-hint qc-review-confirmed', '人工复核已确认，转换进度见左侧'));
+    } else if (manual.length || reportReviewed) {
+      const box = node('div', 'qc-manual');
+      box.append(node('strong', '', reportReviewed ? '报告已复核，还需完成任务标注并统一提交' : '需要人工复核'));
+      if (!reportReviewed) manual.forEach(item => box.append(node('p', '', item.label || item.message || JSON.stringify(item))));
+      const guide = node('button', 'quiet', '去填写任务并统一确认');
+      guide.onclick = () => { $('qc-approve').scrollIntoView({behavior: 'smooth', block: 'center'}); $('qc-approve').focus(); };
+      box.append(guide, node('p', 'qc-hint', '无需单独审核报告。填写任务段后，点击下方“确认人工复核并转换”一次提交；未完成请保存草稿。'));
+      root.append(box);
+    }
+    if (compact) {
+      const technical = disclosure('检查明细：话题统计与数据指纹', node('p', 'qc-hint', `模式：${report.mode || '未知'} · ${report.created_at || ''}`));
+      technical.classList.add('qc-report-details');
+      if (report.topic_stats) technical.append(node('pre', 'qc-json', JSON.stringify(report.topic_stats, null, 2)));
+      if (report.source_fingerprint) technical.append(node('small', 'mono qc-fingerprint', `数据指纹：${report.source_fingerprint}`));
+      root.append(technical);
+    } else if (report.source_fingerprint) root.append(node('small', 'mono qc-fingerprint', `数据指纹：${report.source_fingerprint}`));
+    fillOperator();
+  }
+  function renderVersions(data) { const root = $('qc-versions'); root.replaceChildren(); const versions = data.versions || []; if (!versions.length) { root.append(node('p', 'empty', '暂无归档版本')); return; } versions.forEach(v => { const row = node('div', 'qc-version'); row.append(node('strong', '', v.label || v.version_id), node('span', '', `${v.created_at || ''} · ${v.session_id || ''}`)); root.append(row); }); }
+  async function loadAll(force = false, draftKey = null) {
+    const nextId = new URL(location.href).searchParams.get('session');
+    if (dirty && selectedId === nextId && !force) {
+      sharedNotice.hidden = false; sharedNotice.textContent = '当前有未同步修改，未自动覆盖。“刷新质检”也会保留草稿；点击“保存草稿”同步给同事，需要放弃请使用“本机草稿与恢复”。'; return;
+    }
+    if (dirty && selectedId) persistDraft();
+    selectedId = nextId; const generation = ++loadGeneration; dirty = false; loaded = false; scanRunning = false; scanStamp = '';
+    activeDraft = null; durableDraft = false; draftReportRevision = null; draftWriteKey = null; initiatedScan = null;
+    sharedNotice.hidden = true; renderReviewNotes(null); setBusy(true);
+    if (!selectedId) { status('等待选择录制'); setBusy(false); return; }
+    status('正在加载', 'warning');
+    try {
+      const [doc, report, versions, auth] = await Promise.all([request(api('/qc/document')), request(api('/qc/report')).catch(() => null), request(api('/qc/versions')).catch(() => ({versions: []})), request(api('/annotation')).catch(() => ({})), loadObjectCategories()]);
+      if (generation !== loadGeneration) return;
+      csrfToken = doc.csrf_token || auth.csrf_token || '';
+      documentData = doc.document || doc; docVersion = doc.version ?? documentData.version ?? 0;
+      const serverVersion = docVersion, candidates = localDrafts();
+      const draft = draftKey ? candidates.find(value => value.key === draftKey) : candidates[0];
+      if (draft) {
+        activeDraft = draft; documentData = structuredClone(draft.document); docVersion = draft.version; dirty = true;
+        durableDraft = draft.durable; draftReportRevision = draft.report_revision;
+        sharedNotice.hidden = false;
+        const latestReport = (report?.report || report)?.report_revision || null;
+        const conflict = serverVersion !== docVersion || latestReport !== draftReportRevision;
+        sharedNotice.textContent = `已恢复本机草稿，尚未同步给同事。${conflict ? `服务器已有更新（服务器 v${serverVersion}，草稿基于 v${docVersion}），提交仍会检查版本冲突；请先下载备份，再核对最新内容。` : ''}${candidates.length > 1 ? '有多个本机草稿，可在“本机草稿与恢复”中选择。' : ''}`;
+      }
+      documentData.segments ||= []; loaded = true;
+      $('qc-author').value = documentData.operator || documentData.author || '';
+      $('qc-status').value = documentData.status || 'draft';
+      $('qc-doc-meta').textContent = `${dirty ? '未保存修改 · 基于' : '版本'} v${docVersion}`;
+      renderReviewNotes(documentData); renderSegments(); renderReport(report && (report.report || report)); renderVersions(versions); fillOperator();
+      if (dirty) draftMeta(); renderDraftTools();
+    } catch (error) { if (generation === loadGeneration) status(`质检接口不可用：${error.message}`, 'error'); }
+    finally { if (generation === loadGeneration) { setBusy(false); pollScan(); } }
+  }
+  function renderScanJob(result) {
+    const state = result.job?.status;
+    scanRunning = ['queued', 'pending', 'running'].includes(state);
+    if (scanRunning) {
+      const label = state === 'running' ? '后台全量检查中，可继续查看画面和填写任务' : '全量检查已排队，后台自动执行，无需重复点击';
+      $('qc-auto-scan-state').textContent = label; status(label, 'warning');
+    }
+    else if (['failed', 'error'].includes(state)) {
+      if (result.report) renderReport(result.report);
+      const label = `后台检查异常：${result.job.error || '请重新全量检查'}`;
+      $('qc-auto-scan-state').textContent = label; status(label, 'error');
+    }
+    else if (result.report) {
+      renderReport(result.report);
+      // A user-requested scan may replace the report underneath their own draft.
+      // Only adopt that exact scan's saved revision. Never rebase a colleague's
+      // later report, another job, a restored tab, or the document CAS version.
+      const jobId = result.job?.id || result.job?.job_id;
+      // First automatic completion may arrive while a person is filling a
+      // draft. Follow only its exact unreviewed report and known predecessor;
+      // never advance the document version or adopt another person's review.
+      const job = result.job || {}, report = result.report;
+      const automaticResult = job.trigger === 'automatic' && job.automatic === true &&
+        ['succeeded', 'completed'].includes(state) && jobId && report.scan_job_id === jobId &&
+        job.report_revision === report.report_revision && !report.reviewed_by && !report.reviewed_at &&
+        Object.hasOwn(job, 'previous_report_revision');
+      if (dirty && automaticResult && [job.previous_report_revision, job.running_report_revision].includes(draftReportRevision)) {
+        draftReportRevision = reportRevision; persistDraft();
+      }
+      if (initiatedScan?.id === jobId && initiatedScan.sessionId === selectedId && initiatedScan.reviewerId === reviewerId && ['succeeded', 'completed'].includes(state)) {
+        if (result.report.scan_job_id === jobId && result.job.report_revision && result.job.report_revision === result.report.report_revision) {
+          if (dirty) { draftReportRevision = reportRevision; persistDraft(); }
+        }
+        initiatedScan = null;
+      }
+    }
+  }
+  async function pollScan() {
+    if (!selectedId || scanPollBusy || busy || !loaded) return;
+    const sessionId = selectedId; scanPollBusy = true;
+    try { const result = await request(`/api/qc/scans/${encodeURIComponent(sessionId)}`); if (sessionId !== selectedId || busy) return; const nextStamp = JSON.stringify([result.job?.id, result.job?.job_id, result.job?.status, result.job?.updated_at, result.report?.created_at, result.report?.report_revision]); if (nextStamp === scanStamp) return; scanStamp = nextStamp; const wasRunning = scanRunning; renderScanJob(result); if (wasRunning && !scanRunning) sharedChanged(); setBusy(false); }
+    catch (_) { /* Legacy standalone servers need not provide asynchronous scans. */ }
+    finally { scanPollBusy = false; }
+  }
+  async function scan(mode) { if (!selectedId || busy || scanRunning) return; setBusy(true); status(mode === 'full' ? '正在提交全量检查' : '正在提交快速检查', 'warning'); try { const result = await request(api('/qc/scan'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Annotation-Token': csrfToken}, body: JSON.stringify({mode})}); if (result.job) { initiatedScan = {id: result.job.id || result.job.job_id, sessionId: selectedId, reviewerId}; renderScanJob(result); } else renderReport(result.report || result); sharedChanged(); } catch (error) { status(`检查提交失败：${error.message}`, 'error'); } finally { setBusy(false); } }
+  function collect() { documentData.operator = $('qc-author').value.trim(); documentData.status = $('qc-status').value; documentData.segments = [...segRoot.querySelectorAll('.qc-segment')].map((card, index) => { const item = structuredClone(documentData.segments[index] || {id: `segment-${index + 1}`}); card.querySelectorAll('[data-key]').forEach(c => { if (c.dataset.key === 'object_category_choice' || c.dataset.key.startsWith('pixel_goal_')) return; item[c.dataset.key] = controlValue(c); }); Object.assign(item, categoryFields(card), pixelFields(card)); if (item.markers) Object.assign(item.markers, {Nav_Start: item.nav_start, Nav_Stop: item.nav_stop}); return item; }); return documentData; }
+  function acceptSaved(result, fallback) {
+    docVersion = result.version; documentData = result.document || fallback;
+    removeDraftBranch(activeDraft); activeDraft = null; durableDraft = false; draftReportRevision = null; draftWriteKey = null;
+    dirty = false; sharedNotice.hidden = true; renderDraftTools();
+    renderReviewNotes(documentData); $('qc-status').value = documentData.status;
+    $('qc-doc-meta').textContent = `已保存 · v${docVersion}`;
+  }
+  async function save() {
+    if (!selectedId || busy || !loaded) return;
+    markDirty();
+    const data = structuredClone(collect()); data.status = 'draft'; data.segments.forEach(segment => { segment.status = 'draft'; });
+    try {
+      setBusy(true);
+      const result = await request(api('/qc/document'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Annotation-Token': csrfToken}, body: JSON.stringify({expected_version: docVersion, document: data})});
+      acceptSaved(result, data); status('草稿已同步'); sharedChanged();
+    } catch (error) { persistDraft(); status(`保存失败（本地修改保留）：${error.message}`, 'error'); }
+    finally { setBusy(false); }
+  }
+  function completionIssue(data, reviewer) {
+    if (!data.segments.length) return '请先添加至少一个实际导航任务段，填写 Nav_Start / Nav_Stop；空标注不能完成质检';
+    if (data.segments.some(segment => !supportedTask(segment.task_type))) return '当前仅支持 PointNav 点导航和 ObjectNav 物体导航；历史类型请保留草稿，核实任务后再选择受支持类型';
+    if (data.segments.some(segment => segment.task_type === 'ObjectNav' && !segment.category)) return 'ObjectNav 需要一个目标类别以生成训练标签；请选择类别或在“其他”填写名称';
+    if (!data.operator || !reviewer) return '请在左侧“我是”选择本人姓名，或填写标注员姓名';
+    if (scanRunning || currentReport?.overall_status === 'running') return '全量检查仍在运行，请等检查完成后再确认';
+    if (!currentReport || currentReport.mode !== 'full' || !reportRevision) return '后台正在安排全量检查；请等待有效报告，可先保存草稿';
+    if (currentReport.overall_status === 'error' || currentReport.scan_error) return '自动检查异常，请查看错误信息并重新全量检查；草稿会保留';
+    if (!currentReport.checks?.length) return '后台尚未生成完整检查结果，请稍候；可先保存草稿';
+    const hardChecks = new Set(['source_files', 'mcap_boundary', 'recording_closed', 'mcap_summary', 'source_metadata_stable', 'source_files_stable']);
+    const technicalFailure = currentReport.checks.find(item => hardChecks.has(item.name || item.id || item.key) && !['pass', 'passed'].includes(item.status));
+    if (technicalFailure) return `原始录制当前无法安全转换：${technicalFailure.message || technicalFailure.label || technicalFailure.id}；请处理后重新全量检查`;
+    // The server decides technical blockers from the full report. Warnings and
+    // soft failures remain visible evidence, not additional checkbox gates.
+    const duration = currentReport.duration_s;
+    if (!Number.isFinite(duration) || duration <= 0) return '录制时长不可用，请刷新或重新运行全量检查';
+    for (let index = 0; index < data.segments.length; index++) {
+      const segment = data.segments[index], prefix = `任务段 ${index + 1}：`;
+      if (!segment.instruction?.trim()) return prefix + '请填写任务指令';
+      const start = segment.nav_start, stop = segment.nav_stop;
+      if (!Number.isFinite(start) || !Number.isFinite(stop) || start < 0 || stop <= start || stop > duration + 0.001) return prefix + '请填写录制时长内有效的 Nav_Start / Nav_Stop，导航结束须晚于开始';
+    }
+    return '';
+  }
+  async function complete() {
+    if (!selectedId || busy || !loaded) return;
+    const data = structuredClone(collect()), reviewer = (data.operator || '').trim();
+    const issue = completionIssue(data, reviewer);
+    if (issue) { status(issue, 'warning'); return; }
+    markDirty();
+    try {
+      setBusy(true); status('正在提交人工复核与转换申请', 'warning');
+      const result = await request(api('/qc/complete'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Annotation-Token': csrfToken}, body: JSON.stringify({expected_version: docVersion, report_revision: draftReportRevision, reviewer, document: data, confirm: true})});
+      if (result.qc_completed !== true) throw new Error('服务未确认质检完成，请刷新核对；不会自动改用旧审核接口');
+      acceptSaved(result, data); renderSegments(); renderReport(result.report);
+      const conversionState = result.workflow?.status || result.workflow?.conversion?.status;
+      status(['failed', 'blocked', 'error'].includes(conversionState) ? '质检完成；转换尚未成功，请查看转换详情' : '质检完成；Episode 转换由后台自动处理', 'ready');
+      sharedChanged();
+    } catch (error) { persistDraft(); status(`提交未完成（本地修改保留）：${error.message}；若提示版本冲突，请核对最新报告和标注后重试`, 'error'); }
+    finally { setBusy(false); }
+  }
+  async function publish() { const label = $('qc-version-label').value.trim(); if (!label) { status('请填写版本标签', 'warning'); return; } try { setBusy(true); const result = await request(api('/qc/versions'), {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Annotation-Token': csrfToken}, body: JSON.stringify({label})}); renderVersions(result); status('数据集版本已生成', 'ready'); } catch (error) { status(`归档未生成：${error.message}`, 'error'); } finally { setBusy(false); } }
+  $('qc-add-segment').onclick = () => { collect(); documentData.segments ||= []; documentData.segments.push({id: `segment-${newDraftId()}`, task_type: 'ObjectNav', quality: 'pending', nav_start: cursor()}); renderSegments(); markDirty(); };
+  $('qc-scan-sample').onclick = () => scan('sampled'); $('qc-scan-full').onclick = () => scan('full'); $('qc-reload').onclick = () => loadAll(true); $('qc-save').onclick = save; $('qc-approve').onclick = complete; $('qc-publish').onclick = publish;
+  restoreDraftButton.onclick = () => { const key = draftPicker.value; loadAll(true, key); };
+  exportDraftButton.onclick = () => {
+    persistDraft(); if (!activeDraft) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(activeDraft, null, 2)], {type: 'application/json'}));
+    const link = document.createElement('a'); link.href = url; link.download = `qc-draft-${selectedId}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  discardDraftButton.onclick = () => {
+    if (!activeDraft || !confirm('仅删除当前本机草稿及其旧备份，并重新加载；不会删除服务器草稿。确定放弃？')) return;
+    removeDraftBranch(activeDraft); activeDraft = null; dirty = false; loadAll(true);
+  };
+  $('qc-history').onclick = async () => { const root = $('qc-history-list'); root.hidden = !root.hidden; if (root.hidden) return; try { const result = await request(api('/qc/history')); root.replaceChildren(...(result.history || []).map(h => node('p', '', `v${h.version} · ${h.status || ''} · ${h.updated_at || ''}`))); } catch (error) { root.append(node('p', 'qc-error', error.message)); } };
+  window.VLNQC = {
+    canSwitch(id) { if (id === selectedId) return true; if (busy) { status('请等待当前检查或保存完成后再切换录制', 'warning'); return false; } return !dirty || persistDraft() || confirm('浏览器无法保存草稿，切换后仅本页保留，关闭页面可能丢失。建议先保存到服务器，仍要切换？'); },
+    isDirty() { return dirty || [...drafts.values()].some(value => !value.durable); },
+    setOperator(member, explicit = true) {
+      if (explicit && busy) { status('请等待当前加载或提交完成后再切换姓名', 'warning'); return false; }
+      const nextReviewer = member?.id || '';
+      operatorName = member?.name || '';
+      if (!explicit) { fillOperator(); return; }
+      if (nextReviewer === reviewerId) { fillOperator(true); if (loaded) markDirty(); return; }
+      if (dirty) persistDraft();
+      const unassigned = !reviewerId && dirty, previous = activeDraft;
+      reviewerId = nextReviewer; draftWriteKey = null;
+      if (unassigned) {
+        activeDraft = null; fillOperator(true); persistDraft();
+        if (durableDraft) removeDraftBranch(previous);
+      } else {
+        dirty = false; activeDraft = null;
+        if (loaded) loadAll(true); else { ++loadGeneration; loadAll(true); }
+      }
+    },
+    sharedUpdate(row) {
+      if (!row || row.session_id !== selectedId || busy || !loaded) return;
+      const remoteVersion = Number(row.document_version ?? row.doc_version ?? row.document?.version);
+      const remoteReportStamp = String(row.report_updated_at || row.report?.updated_at || row.report_status || '');
+      const newer = Number.isFinite(remoteVersion) && remoteVersion !== docVersion;
+      if (newer || (reportStamp && remoteReportStamp && remoteReportStamp !== reportStamp)) {
+        sharedNotice.hidden = false;
+        sharedNotice.textContent = `同事已更新此条质检结果${newer ? `（服务器 v${remoteVersion}，本页 v${docVersion}）` : ''}。${dirty ? '本地未保存修改已保留；保存会检查版本冲突。' : '点击“刷新质检”查看最新结果。'}`;
+      }
+      reportStamp = remoteReportStamp;
+    }
+  };
+  window.addEventListener('beforeunload', event => {
+    if (dirty) persistDraft();
+    if ([...drafts.values()].some(value => !value.durable)) { event.preventDefault(); event.returnValue = ''; }
+  });
+  window.addEventListener('pagehide', persistDraft);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persistDraft(); });
+  window.addEventListener('storage', event => {
+    if (!event.key?.startsWith(draftGroup()) || !loaded) return;
+    // Never auto-replace a form with another tab's edits.
+    if (event.newValue) { sharedNotice.hidden = false; sharedNotice.textContent = '其他标签页更新了本机草稿；当前编辑保留，可在“本机草稿与恢复”中选择。'; }
+    else if (drafts.get(event.key)?.durable) drafts.delete(event.key);
+    renderDraftTools();
+  });
+  setInterval(() => { if (!document.hidden) pollScan(); }, 5000);
+  let last = location.search; setInterval(() => { if (location.search !== last) { last = location.search; reportStamp = ''; loadAll(); } }, 500); loadAll();
+})();

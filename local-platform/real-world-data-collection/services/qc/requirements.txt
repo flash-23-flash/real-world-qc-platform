@@ -1,0 +1,12 @@
+# Python 3.10 Linux runtime, including MCAP, video replay and Episode export.
+mcap==1.4.0
+mcap-ros2-support==0.5.7
+numpy==2.2.6
+Pillow==12.3.0
+pyarrow==25.0.1
+pandas==2.3.3
+av==17.1.0
+opencv-python-headless==5.0.0.93
+lz4==4.4.5
+zstandard==0.25.0
+oss2==2.19.1

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# This host-side launcher is intentionally robot-agnostic.  Each installation
+# supplies VLN_ROS_CONTAINER/VLN_PIPELINE_ROOT (or a robot_profile.json) rather
+# than changing this file.  It only starts recording services; it never
+# publishes motion commands.
+# Preserve the current EX001 installation as a compatibility default; other
+# machines set VLN_ROS_CONTAINER in their profile or shell environment.
+CONTAINER="${VLN_ROS_CONTAINER:-${VLN_CONTAINER:-ex001_turing-localization-1}}"
+PIPELINE_ROOT="${VLN_PIPELINE_ROOT:-}"
+PROFILE="${VLN_PROFILE:-}"
+if [[ -z "${PROFILE}" && -n "${PIPELINE_ROOT}" ]]; then
+  PROFILE="${PIPELINE_ROOT}/robot_profile.json"
+fi
+if [[ -z "${PROFILE}" ]]; then
+  PROFILE="${HOME:-/home/robot}/flash/auto_pipeline/robot_profile.json"
+fi
+# When only VLN_PROFILE is supplied, honor its pipeline_root so the same
+# launcher works under /opt, /srv, or a different robot user's home.
+if [[ -z "${PIPELINE_ROOT}" && -f "${PROFILE}" ]] && command -v python3 >/dev/null 2>&1; then
+  PROFILE_ROOT="$(python3 - "${PROFILE}" <<'PY'
+import json, sys
+try:
+    value = json.loads(open(sys.argv[1], encoding='utf-8')).get('pipeline_root', '')
+    print(value if isinstance(value, str) else '')
+except Exception:
+    print('')
+PY
+  )"
+  if [[ -n "${PROFILE_ROOT}" ]]; then
+    PIPELINE_ROOT="${PROFILE_ROOT}"
+    if [[ -z "${VLN_PROFILE:-}" ]]; then
+      PROFILE="${PIPELINE_ROOT}/robot_profile.json"
+    fi
+  fi
+fi
+PIPELINE_ROOT="${PIPELINE_ROOT:-${HOME:-/home/robot}/flash/auto_pipeline}"
+# A profile may also carry the Docker service/container name.  Read only that
+# non-secret field on the host; credentials remain inside the container.
+if [[ -z "${VLN_ROS_CONTAINER:-}" && -z "${VLN_CONTAINER:-}" && -f "${PROFILE}" ]] && command -v python3 >/dev/null 2>&1; then
+  PROFILE_CONTAINER="$(python3 - "${PROFILE}" <<'PY'
+import json, sys
+try:
+    value = json.loads(open(sys.argv[1], encoding='utf-8')).get('ros_container', '')
+    print(value if isinstance(value, str) else '')
+except Exception:
+    print('')
+PY
+  )"
+  [[ -n "${PROFILE_CONTAINER}" ]] && CONTAINER="${PROFILE_CONTAINER}"
+fi
+docker exec "${CONTAINER}" env \
+  "VLN_PROFILE=${PROFILE}" \
+  "VLN_PIPELINE_ROOT=${PIPELINE_ROOT}" \
+  /usr/bin/python3 "${PIPELINE_ROOT}/start_record_auto.py"
+PORT="${VLN_RECORD_PORT:-8081}"
+HOST="${VLN_RECORD_HOST:-127.0.0.1}"
+echo "Recorder (on robot desktop): http://${HOST}:${PORT}"
+echo "Replay (on your Windows computer, SSH tunnel required): http://127.0.0.1:8093"
+if [[ -n "${DISPLAY:-}" ]] && command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "http://${HOST}:${PORT}" >/dev/null 2>&1 &
+fi

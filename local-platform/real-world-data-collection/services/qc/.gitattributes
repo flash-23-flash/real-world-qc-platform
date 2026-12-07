@@ -1,0 +1,7 @@
+# Queue compatibility and upstream decoder integrity depend on original bytes.
+*.example text eol=lf
+backend/vendor/** -text whitespace=trailing-space,cr-at-eol
+converter/** -text whitespace=trailing-space,cr-at-eol
+converter/ex002_h26x.py whitespace=-blank-at-eof,cr-at-eol
+publication/pointnav/pointnav_upstream.py -text whitespace=-blank-at-eol,cr-at-eol
+publication/pointnav/qc_pointnav_labels.py -text

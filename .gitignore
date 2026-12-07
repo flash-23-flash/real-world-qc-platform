@@ -1,0 +1,23 @@
+# Per-installation settings, credentials and runtime data
+/local-platform/qc.config.json
+/local-platform/.run/
+/local-platform/state/
+/local-platform/.venv-qc/
+**/.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+*.sqlite3*
+*.db3
+*.log
+.DS_Store
+Thumbs.db
+/demo-episode*/
+*.mcap
+!/local-platform/sample-recordings/raw/fixture-ex001/2026-01-01/session/raw/bag/fixture.mcap

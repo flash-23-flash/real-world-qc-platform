@@ -1,0 +1,8 @@
+{
+  "VLN_RECORDINGS_ROOT": "sample-recordings",
+  "VLN_QC_STATE_DIR": "state",
+  "VLN_QC_EXPORT_DATE": "20261206",
+  "VLN_QC_API_PORT": 8097,
+  "VLN_QC_WEB_PORT": 43194,
+  "VLN_QC_STATS_PORT": 43195
+}

@@ -1,0 +1,25 @@
+{
+  "automatic_retry_allowed": false,
+  "completed_epoch": 1790051972.1586974,
+  "cpfs": {
+    "returncode": 1,
+    "stderr": [],
+    "stdout": [
+      "{\"event\": \"cpfs_verification_failed\", \"error\": \"FileNotFoundError\"}"
+    ],
+    "verifier_code_sha256": "91e27f097f19262fcd0e058f840d6c8b82e2540ad1110cda5b92376e9d34c710"
+  },
+  "cpfs_reverified": false,
+  "destination": "/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d",
+  "error": "canonical CPFS copy is not currently fully verified",
+  "error_type": "DriverError",
+  "mode": "verify_only",
+  "robot": null,
+  "run_id": "rec_20260922_110742_1575c94d",
+  "schema_version": 1,
+  "source_cleanup_attempted": false,
+  "source_cleanup_state": "not_started",
+  "started_epoch": 1790051971.2349455,
+  "status": "failed",
+  "verification": null
+}

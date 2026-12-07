@@ -1,0 +1,31 @@
+{
+  "robot_id": "robot-example-01",
+  "pipeline_root": "/home/robot/flash/auto_pipeline",
+  "output_root": "/home/robot/flash/recordings_auto",
+  "ros_container": "robot_ros",
+  "pipeline_python": "/home/robot/flash/.venv/bin/python",
+  "derive_python": "/usr/bin/python3",
+  "recorder": {
+    "host": "127.0.0.1",
+    "port": 8081,
+    "config": "recorder_integrated/config/rec.conf",
+    "task": "recorder_integrated/config/navigation_task.json",
+    "storage": "mcap",
+    "all_topics": false
+  },
+  "receipt_public_key": "/home/robot/flash/auto_pipeline/keys/cpfs_receipt_ed25519.pub.pem",
+  "storage_policy": {
+    "reserve_gb": 20,
+    "stop_free_gb": 22,
+    "resume_free_gb": 25,
+    "max_backlog_gb": 50,
+    "max_session_gb": 0
+  },
+  "minio": {
+    "endpoint": "minio.internal:9000",
+    "bucket": "vln-test",
+    "prefix": "vln-recordings",
+    "region": "us-east-1",
+    "secure": false
+  }
+}

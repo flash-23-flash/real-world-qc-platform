@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore VLN web UI after ROS container restart (never auto-record)
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=2s
+Unit=vln-recorder-web.service
+
+[Install]
+WantedBy=timers.target

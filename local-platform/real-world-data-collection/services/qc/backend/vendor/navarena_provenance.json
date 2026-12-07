@@ -1,0 +1,41 @@
+{
+  "repository": "https://gitlab.x2robot.com/vln-research/navarena",
+  "commit": "fbc4186a5a160e7ffa9522e51c5f1e64acfe9831",
+  "branch": "dev-pipeline",
+  "extraction": "unchanged AST-selected top-level definitions",
+  "sources": {
+    "packages/navarena-core/navarena_core/rendering/math_utils.py": {
+      "sha256": "6b325e92c12533f4f697693ecf9dcc7b58748b577f4da81f25abadda646607d0",
+      "definitions": [
+        "quaternion_to_rotation_matrix",
+        "quaternion_to_transform_matrix"
+      ]
+    },
+    "packages/navarena-core/navarena_core/export/internnav_v21.py": {
+      "sha256": "5b80ad0b723eaf7332aa041cbbbdfa466debbf0680de34bfd27f20b671b49637",
+      "definitions": [
+        "_CHUNK_SIZE",
+        "_CameraView",
+        "_DYNAMIC_AGENTS_METADATA_SCHEMA",
+        "_FPS",
+        "_GOAL_METADATA_NUMERIC_FIELDS",
+        "_GOAL_METADATA_SCHEMA",
+        "_NAV_GOAL_METADATA_SCHEMA",
+        "_REFERENCE_PATH_SCHEMA",
+        "_base_pose_matrix",
+        "_build_info",
+        "_discretize_internnav_actions",
+        "_episode_schema",
+        "_episode_stats",
+        "_fixed_float_list",
+        "_numeric_stats",
+        "_reference_path_extension",
+        "_rows_for_episode",
+        "_wrap_angle",
+        "_write_camera_metadata",
+        "_write_reference_paths_atomic",
+        "_yaw_from_pose"
+      ]
+    }
+  }
+}

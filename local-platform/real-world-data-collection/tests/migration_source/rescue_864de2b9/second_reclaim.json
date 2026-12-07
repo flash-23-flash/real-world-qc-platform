@@ -1,0 +1,146 @@
+{
+  "automatic_retry_allowed": false,
+  "completed_epoch": 1790053152.2599187,
+  "cpfs": {
+    "returncode": 0,
+    "stderr": [],
+    "stdout": [
+      "{\"event\": \"cpfs_reverify_progress\", \"run_id\": \"rec_20260922_110742_1575c94d\", \"files\": 3, \"bytes\": 3833672067, \"current_file\": \"raw/bag/bag_0.mcap\"}",
+      "{\"event\": \"cpfs_reverify_progress\", \"run_id\": \"rec_20260922_110742_1575c94d\", \"files\": 3, \"bytes\": 7591768451, \"current_file\": \"raw/bag/bag_0.mcap\"}",
+      "{\"event\": \"cpfs_reverify_progress\", \"run_id\": \"rec_20260922_110742_1575c94d\", \"files\": 3, \"bytes\": 11224035715, \"current_file\": \"raw/bag/bag_0.mcap\"}",
+      "{\"event\": \"cpfs_reverify_progress\", \"run_id\": \"rec_20260922_110742_1575c94d\", \"files\": 3, \"bytes\": 15166681475, \"current_file\": \"raw/bag/bag_0.mcap\"}",
+      "{\"event\": \"cpfs_reverify_progress\", \"run_id\": \"rec_20260922_110742_1575c94d\", \"files\": 3, \"bytes\": 19126104451, \"current_file\": \"raw/bag/bag_0.mcap\"}",
+      "{\"event\": \"cpfs_reverified\", \"marker\": {\"destination\": \"/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d\", \"file_count\": 7, \"kind\": \"migration_disk_verification\", \"playback_ready\": false, \"producer_ready\": false, \"run_id\": \"rec_20260922_110742_1575c94d\", \"schema_version\": 1, \"scope\": \"raw_copy_only\", \"source_deleted\": false, \"source_inventory\": {\"chunk_size\": 16777216, \"date\": \"2026-09-22\", \"files\": [{\"inode\": 16780184, \"mtime_ns\": 1790047463619231946, \"path\": \"LOCAL_READY\", \"sha256\": \"249a10a22aad9dcd07bbb8d836425571ff16f366e73eaa0d6b0582a924031d9d\", \"size\": 145}, {\"inode\": 16780191, \"mtime_ns\": 1790047463616231889, \"path\": \"episode.json\", \"sha256\": \"4c86833c6fc94c18440cd7bc61faf9c6449795a111bbeb23630a793fd5f49a18\", \"size\": 76374}, {\"inode\": 16780185, \"mtime_ns\": 1790047463618231927, \"path\": \"events.jsonl\", \"sha256\": \"b55d8b52467134dc424b27cf89f85dc715724ec7bedfcbc1bb3c650f1d287907\", \"size\": 1692}, {\"inode\": 16780189, \"mtime_ns\": 1790047462523211079, \"path\": \"raw/bag/bag_0.mcap\", \"sha256\": \"6aae071d8e2a2ecbd0f6f0d2613af817248db1a75cd9f809edc6f00e9b62613c\", \"size\": 22758773977}, {\"inode\": 16780190, \"mtime_ns\": 1790047462396208661, \"path\": \"raw/bag/metadata.yaml\", \"sha256\": \"93ffdafa977cb7f8bdf1e1b8abfa75accf173f622ba5278792c627b959389613\", \"size\": 48457}, {\"inode\": 16780187, \"mtime_ns\": 1790047462544211479, \"path\": \"recorder.log\", \"sha256\": \"f1ce0583de526e042ddcf538bc6fb8f23b461e7f687f0dde3e3fdf356d50d062\", \"size\": 5113}, {\"inode\": 16780186, \"mtime_ns\": 1790046462777066447, \"path\": \"recording_command.json\", \"sha256\": \"e5d1f7caf989c2103c18b04abf59dba7be84520e1331bd6c75a47216a0f44cbf\", \"size\": 11677}], \"robot_id\": \"ex001_robot7\", \"run_id\": \"rec_20260922_110742_1575c94d\", \"schema_version\": 1, \"source\": \"/home/robot/flash/recordings_auto/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d\", \"total_bytes\": 22758917435}, \"source_inventory_sha256\": \"a4c995b460195f4ce441fc856f80562062ccec7fc3892cb2ff59f782cc0b8a34\", \"status\": \"verified\", \"total_bytes\": 22758917435, \"current_reverified\": true, \"current_reverified_epoch\": 1790053149.9909806, \"current_reverified_files\": 7, \"current_reverified_bytes\": 22758917435}}"
+    ],
+    "verifier_code_sha256": "91e27f097f19262fcd0e058f840d6c8b82e2540ad1110cda5b92376e9d34c710"
+  },
+  "cpfs_reverified": true,
+  "destination": "/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d",
+  "mode": "apply",
+  "robot": {
+    "cleanup_code_sha256": "b05571ce69fbd7452bb5f9eec5ea49ad43bdc4c26177e9e5cd1b2468a0a56983",
+    "returncode": 0,
+    "stderr": [],
+    "stdout": [
+      "{\"event\": \"paused_worker_identity_verified\", \"pid\": 70374, \"state\": \"T\", \"ppid\": 70166, \"start_ticks\": 279833}",
+      "{\"apply\": true, \"delete_files\": 5, \"delete_logical_bytes\": 22758839369, \"destination\": \"/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d\", \"disk_before\": {\"available_bytes\": 165814272, \"filesystem_free_bytes\": 25731616768}, \"epoch\": 1790053152.4469345, \"event\": \"reclaim_plan\", \"preserve_files\": [\"episode.json\", \"events.jsonl\"], \"recorder\": {\"phase\": \"done\", \"session_dir\": \"/home/robot/flash/recordings_auto/ex001_robot7/2026-09-22/rec_20260922_114527_79abaee5\"}, \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.4706922, \"event\": \"source_file_unlinking\", \"path\": \"LOCAL_READY\", \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.4733224, \"event\": \"source_file_unlinked\", \"path\": \"LOCAL_READY\", \"removed_files\": 1, \"removed_logical_bytes\": 145, \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.4767475, \"event\": \"source_file_unlinking\", \"path\": \"raw/bag/bag_0.mcap\", \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.9021413, \"event\": \"source_file_unlinked\", \"path\": \"raw/bag/bag_0.mcap\", \"removed_files\": 2, \"removed_logical_bytes\": 22758774122, \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.9064994, \"event\": \"source_file_unlinking\", \"path\": \"raw/bag/metadata.yaml\", \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.9073381, \"event\": \"source_file_unlinked\", \"path\": \"raw/bag/metadata.yaml\", \"removed_files\": 3, \"removed_logical_bytes\": 22758822579, \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.9110527, \"event\": \"source_file_unlinking\", \"path\": \"recorder.log\", \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.9116986, \"event\": \"source_file_unlinked\", \"path\": \"recorder.log\", \"removed_files\": 4, \"removed_logical_bytes\": 22758827692, \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.9150417, \"event\": \"source_file_unlinking\", \"path\": \"recording_command.json\", \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"epoch\": 1790053152.9155362, \"event\": \"source_file_unlinked\", \"path\": \"recording_command.json\", \"removed_files\": 5, \"removed_logical_bytes\": 22758839369, \"run_id\": \"rec_20260922_110742_1575c94d\"}",
+      "{\"available_bytes_delta\": 22751412224, \"destination\": \"/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d\", \"disk_after\": {\"available_bytes\": 22917226496, \"filesystem_free_bytes\": 48483028992}, \"disk_before\": {\"available_bytes\": 165814272, \"filesystem_free_bytes\": 25731616768}, \"epoch\": 1790053152.9202485, \"event\": \"reclaim_complete\", \"local_ready_removed\": true, \"preserved_files\": [\"episode.json\", \"events.jsonl\"], \"removed_files\": 5, \"removed_logical_bytes\": 22758839369, \"run_id\": \"rec_20260922_110742_1575c94d\", \"source_session_directory_retained\": true}"
+    ]
+  },
+  "robot_result": {
+    "available_bytes_delta": 22751412224,
+    "destination": "/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d",
+    "disk_after": {
+      "available_bytes": 22917226496,
+      "filesystem_free_bytes": 48483028992
+    },
+    "disk_before": {
+      "available_bytes": 165814272,
+      "filesystem_free_bytes": 25731616768
+    },
+    "epoch": 1790053152.9202485,
+    "event": "reclaim_complete",
+    "local_ready_removed": true,
+    "preserved_files": [
+      "episode.json",
+      "events.jsonl"
+    ],
+    "removed_files": 5,
+    "removed_logical_bytes": 22758839369,
+    "run_id": "rec_20260922_110742_1575c94d",
+    "source_session_directory_retained": true
+  },
+  "run_id": "rec_20260922_110742_1575c94d",
+  "schema_version": 1,
+  "source_cleanup_attempted": true,
+  "started_epoch": 1790053118.3906927,
+  "status": "reclaim_complete",
+  "verification": {
+    "current_reverified": true,
+    "current_reverified_bytes": 22758917435,
+    "current_reverified_epoch": 1790053149.9909806,
+    "current_reverified_files": 7,
+    "destination": "/opt/vln-data/USERS/flash/vln-recordings/raw/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d",
+    "file_count": 7,
+    "kind": "migration_disk_verification",
+    "playback_ready": false,
+    "producer_ready": false,
+    "run_id": "rec_20260922_110742_1575c94d",
+    "schema_version": 1,
+    "scope": "raw_copy_only",
+    "source_deleted": false,
+    "source_inventory": {
+      "chunk_size": 16777216,
+      "date": "2026-09-22",
+      "files": [
+        {
+          "inode": 16780184,
+          "mtime_ns": 1790047463619231946,
+          "path": "LOCAL_READY",
+          "sha256": "249a10a22aad9dcd07bbb8d836425571ff16f366e73eaa0d6b0582a924031d9d",
+          "size": 145
+        },
+        {
+          "inode": 16780191,
+          "mtime_ns": 1790047463616231889,
+          "path": "episode.json",
+          "sha256": "4c86833c6fc94c18440cd7bc61faf9c6449795a111bbeb23630a793fd5f49a18",
+          "size": 76374
+        },
+        {
+          "inode": 16780185,
+          "mtime_ns": 1790047463618231927,
+          "path": "events.jsonl",
+          "sha256": "b55d8b52467134dc424b27cf89f85dc715724ec7bedfcbc1bb3c650f1d287907",
+          "size": 1692
+        },
+        {
+          "inode": 16780189,
+          "mtime_ns": 1790047462523211079,
+          "path": "raw/bag/bag_0.mcap",
+          "sha256": "6aae071d8e2a2ecbd0f6f0d2613af817248db1a75cd9f809edc6f00e9b62613c",
+          "size": 22758773977
+        },
+        {
+          "inode": 16780190,
+          "mtime_ns": 1790047462396208661,
+          "path": "raw/bag/metadata.yaml",
+          "sha256": "93ffdafa977cb7f8bdf1e1b8abfa75accf173f622ba5278792c627b959389613",
+          "size": 48457
+        },
+        {
+          "inode": 16780187,
+          "mtime_ns": 1790047462544211479,
+          "path": "recorder.log",
+          "sha256": "f1ce0583de526e042ddcf538bc6fb8f23b461e7f687f0dde3e3fdf356d50d062",
+          "size": 5113
+        },
+        {
+          "inode": 16780186,
+          "mtime_ns": 1790046462777066447,
+          "path": "recording_command.json",
+          "sha256": "e5d1f7caf989c2103c18b04abf59dba7be84520e1331bd6c75a47216a0f44cbf",
+          "size": 11677
+        }
+      ],
+      "robot_id": "ex001_robot7",
+      "run_id": "rec_20260922_110742_1575c94d",
+      "schema_version": 1,
+      "source": "/home/robot/flash/recordings_auto/ex001_robot7/2026-09-22/rec_20260922_110742_1575c94d",
+      "total_bytes": 22758917435
+    },
+    "source_inventory_sha256": "a4c995b460195f4ce441fc856f80562062ccec7fc3892cb2ff59f782cc0b8a34",
+    "status": "verified",
+    "total_bytes": 22758917435
+  }
+}

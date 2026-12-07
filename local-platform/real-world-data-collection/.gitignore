@@ -1,0 +1,47 @@
+﻿# Runtime secrets and generated data
+.env
+.env.*
+!.env.example
+credentials.json
+**/keys/
+**/*.pem
+**/*.key
+**/*.crt
+
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.venv-qc/
+venv/
+.mypy_cache/
+
+# Recording and generated artifacts
+*.mcap
+*.db3
+*.bag
+*.mp4
+*.zip
+*.tar
+*.tar.gz
+*.sqlite3
+*.db
+*.log
+*.stderr.log
+*.stdout.log
+raw/
+derived/
+cache/
+output/
+logs/
+recordings/
+episodes/
+
+# Evidence and screenshots
+*.png
+*.jpg
+*.jpeg
+*.gif
+artifacts/

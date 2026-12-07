@@ -1,0 +1,13 @@
+name: internnav-client-v2
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=1.26
+  - pillow
+  - pyyaml
+  - requests
+  - fastapi
+  - uvicorn
+  - httpx
+  - websockets

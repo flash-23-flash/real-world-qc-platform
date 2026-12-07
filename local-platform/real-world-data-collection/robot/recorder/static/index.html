@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10191d" />
+  <title>真机数采 · 录制与回传</title>
+  <link rel="stylesheet" href="/recorder.css?v=20261019-simple" />
+  <link rel="stylesheet" href="/topic_selection.css?v=20260923-1" />
+  <script src="/recorder.js?v=20261109-dagger-reason" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">◈</div><div><div class="eyebrow">REAL-WORLD / COLLECTION</div><h1>真机数采</h1><div id="robotIdentity" class="robot-identity">机器人 ID · 待连接确认</div></div></div>
+    <div class="header-right"><span id="connection" class="connection">正在连接录制服务</span><span class="readonly-note">录制与回传工作台</span></div>
+  </header>
+  <main>
+    <section class="intro"><div><h2>一次录制，完整回流</h2><p>校验话题 → 开始录制 → 标注结果并完成。普通数据回传校验通过后，按配置清理机器人上的大文件；DAgger 默认仅保存在本地。</p></div><div id="phase" class="phase-pill" role="status">加载中</div></section>
+    <div id="error" class="notice danger" role="alert" hidden></div>
+    <div id="diskAlert" class="notice warning" role="status" hidden></div>
+    <div id="awaitingResult" class="notice warning" role="status" hidden>磁盘保护已停止本段录制，数据已保留。请填写任务结果，再点击「完成录制」提交回传。</div>
+    <section class="metrics" aria-label="实时录制状态">
+      <article class="metric"><div class="metric-label"><span>本段录制大小</span><span id="recordingLive" class="live-tag">尚未录制</span></div><div id="recordBytes" class="metric-value">—</div><div id="recordByteHint" class="metric-note">原始录包，按文件实际大小统计</div></article>
+      <article class="metric"><div class="metric-label">录制时长</div><div id="recordDuration" class="metric-value mono">00:00</div><div id="recordRate" class="metric-note">写入速率 —</div></article>
+      <article class="metric disk-metric"><div class="metric-label">机器人磁盘可用</div><div id="diskFree" class="metric-value">—</div><div class="disk-track" aria-hidden="true"><i id="diskFill"></i></div><div id="diskReserve" class="metric-note">最低预留 20 GB · 保护参数加载中</div></article>
+      <article class="metric"><div class="metric-label">本地待回传 / 清理</div><div id="backlogBytes" class="metric-value">—</div><div id="backlogCount" class="metric-note">正在读取历史记录</div></article>
+    </section>
+    <section class="workspace">
+      <div class="panel task-panel">
+        <div class="section-heading"><div><div class="eyebrow">01 / TASK & RECORD</div><h2>本次录制</h2></div><span id="topicSummary" class="muted">等待校验</span></div>
+        <div class="task-fields compact-task">
+          <div class="collection-controls">
+            <div class="field"><label for="operatorName">操作人姓名 <span class="required">必填</span></label><input id="operatorName" maxlength="80" placeholder="填写姓名，下次自动记住" autocomplete="name" /></div>
+            <div class="field"><label for="taskCategory">任务类别</label><select id="taskCategory"><option value="navigation">导航</option><option value="manipulation">操作</option><option value="dagger">DAgger</option></select></div>
+            <div id="manipulationField" class="field" hidden><label for="manipulationTask">操作任务</label><select id="manipulationTask"><option value="pick_trash">捡垃圾</option><option value="take_snack">拿零食</option></select></div>
+          </div>
+          <div id="daggerReasonField" class="field" hidden>
+            <label for="daggerReason">本次 DAgger 原因 <span class="required">必选</span></label>
+            <select id="daggerReason" aria-describedby="daggerHint">
+              <option value="">请选择本次 DAgger 原因</option>
+              <option value="imminent_collision">1. 即将碰撞</option>
+              <option value="heading_deviation">2. 偏航</option>
+              <option value="unreasonable_trajectory">3. 轨迹不合理（类似S型）</option>
+              <option value="collision_recovery">4. 脱困（已发生碰撞）</option>
+            </select>
+          </div>
+          <p id="daggerHint" class="field-note" hidden>请选择本次 DAgger 原因并完成话题校验后开始录制；人工接管期间保持录制，结束时填写任务结果。每次录制需重新选择原因。DAgger 默认仅保存在本地，不自动回传或清理；管理员手动放行后才进入回传。</p>
+          <div id="generatedTask" class="generated-task">
+            <div class="generated-heading"><label for="instruction">本次任务指令 · 自动生成</label><button id="regenerateTask" class="button secondary" type="button">换一条</button></div>
+            <textarea id="instruction" rows="3" readonly aria-label="自动生成的任务指令"></textarea>
+            <div id="taskDimensions" class="task-dimensions"></div>
+            <p id="taskPreparation" class="field-note"></p>
+            <div id="instructionWarning" class="field-note warning-text" hidden></div>
+          </div>
+          <input id="bagName" type="hidden" />
+        </div>
+        <div class="result-box"><div class="field"><label for="taskResult">本次任务结果 <span class="required">完成录制前必填</span></label><select id="taskResult"><option value="">请选择结果</option><option value="success">成功</option><option value="failure">失败</option><option value="partial">部分完成</option><option value="unknown">无法判定</option></select></div><div class="field"><label for="resultReason">结果说明 <span id="reasonRequirement" class="optional">成功时可选</span></label><input id="resultReason" type="text" maxlength="2000" placeholder="例如：目标已到达并停稳；或记录失败、中断原因" /></div></div>
+        <details class="topic-selection"><summary>高级设置 · 话题范围与定时（默认无需调整）</summary><div class="selection-head"><div><b>本次录制话题范围</b><span class="field-note">默认选择全部已配置话题（含腕部相机、机械臂和夹爪）；录制前可取消分类，再校验。</span></div><label class="duration-field">定时（分钟）<input id="durationMinutes" type="number" min="0" max="1440" step="1" value="20" inputmode="numeric" /></label></div><div id="topicGroups" class="topic-groups" aria-label="录制话题分类"></div><div class="selection-actions"><button id="applySelection" class="button secondary" type="button">应用话题选择</button><span id="selectionHint" class="field-note">当前默认包含全部已配置话题；夹爪相机和机械臂会显著增加数据量，0 分钟表示手动结束。</span></div></details>
+        <div class="actions"><button id="btnVerify" class="button secondary" disabled><span class="button-number">1</span>校验</button><button id="btnStart" class="button primary" disabled><span class="button-number">2</span>开始录制</button><button id="btnStop" class="button finish" disabled><span class="button-number">3</span>完成录制</button></div>
+        <p id="actionHint" class="field-note">请先校验相机、关节等观测话题，再开始录制。</p><div id="meta" class="record-meta"></div>
+      </div>
+      <aside class="panel return-panel"><div class="section-heading"><div><div class="eyebrow">02 / TRANSFER & PROTECTION</div><h2>自动回传</h2></div><span class="small-label">原始数据优先</span></div><div id="returnStatus" class="return-summary" role="status">尚未开始</div><div id="currentProgress"></div><ol class="pipeline-steps"><li><span>01</span><div><b>关闭录包并检查</b><p>先保存原始数据，不在机器人上生成大体积视频。</p></div></li><li><span>02</span><div><b>上传并等待 平台 校验</b><p>上传进度不代表备份完成，校验期间保留源文件。</p></div></li><li><span>03</span><div><b>收到可信回执后清理</b><p>仅删除已备份、已关闭的录制大文件，保留任务与追溯信息。</p></div></li></ol><div class="protection-note"><b>磁盘空间保护</b><p id="protectionPolicy">至少预留 20 GB；空间不足时禁止开始，录制中接近保护线会提前安全关包。</p><p>只保护录制与数据回传，不发送机器人运动指令。</p></div><div id="workerWarning" class="field-note warning-text" hidden></div></aside>
+    </section>
+    <section class="panel history-panel"><div class="section-heading"><div><div class="eyebrow">03 / RECORDING HISTORY</div><h2>历史录制与回传进度 <span id="historyCount" class="count">0</span></h2></div><span id="historyRefresh" class="muted">自动更新 · 3 秒</span></div><div class="history-legend"><span><i class="dot amber"></i>本地保留 / 等待处理</span><span><i class="dot blue"></i>回传与校验中</span><span><i class="dot green"></i>平台 已校验 / 已清理</span></div><div id="historyError" class="notice warning" hidden></div><div id="historyRows" class="history-list"><div class="empty-state">正在读取录制记录…</div></div><div class="field-note">进度按实际字节统计；没有字节进度的阶段仅显示状态。完成上传不等于 平台 已验证。</div></section>
+    <details class="panel topics-panel"><summary><div><span class="eyebrow">TOPIC CHECK</span><h2>话题校验明细</h2></div><span class="muted">图像 · 深度 · 关节 · 夹爪 · 位姿 · 控制</span></summary><p class="field-note">观测话题需通过校验。控制指令在无人操作时可能超时；可选话题不阻止开始。</p><div class="table-wrap"><table><thead><tr><th>数据</th><th>ROS 话题</th><th>类型</th><th>状态</th><th>说明</th></tr></thead><tbody id="rowsData"></tbody><tbody id="rowsCmd"></tbody></table></div></details>
+    <footer>数据保留与自动清理以服务端校验结果为准。界面每秒更新录制状态，不会自动启动录制。</footer>
+  </main>
+</body>
+</html>

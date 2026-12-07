@@ -1,0 +1,49 @@
+# Standalone camera-alignment target; not loaded by the runtime client.
+schema_version: "1.0"
+base_frame: base_link
+head_frame: camera_head_front_color_optical_frame
+chassis_frame: camera_chassis_front_color_optical_frame
+head_joint_topic: /head/joint_states
+lift_joint_topic: /lift/joint_states
+head_control_service: /hal/head/pan_tilt_control
+lift_controller_switch_service: /controller_manager/switch_controller
+lift_controller: lift_absolute_movej_controller
+lift_command_topic: /lift_position_controller/commands
+target_head_joint:
+  # EX001 at mechanical zero points about 2.4 deg lower than the CX002 data camera.
+  # EX001 motor sign was verified on 2026-08-11: negative pitch raises the view.
+  yaw_rad: 0.0
+  pitch_rad: -0.0419
+  yaw_velocity_rad_s: 0.15
+  pitch_velocity_rad_s: 0.15
+limits:
+  yaw_rad: [-0.35, 0.35]
+  pitch_rad: [-0.20, 0.20]
+  position_tolerance_rad: 0.01
+target_lift:
+  # Current 0.77995 m minus measured head-camera Z error (~0.1786 m).
+  position_m: 0.6014
+  min_m: 0.005
+  max_m: 0.775
+  position_tolerance_m: 0.01
+  max_velocity_scaling_factor: 0.10
+  max_acceleration_scaling_factor: 0.10
+simulation:
+  head:
+    width: 640
+    height: 480
+    k: [482.3514404296875, 0.0, 321.4291076660156, 0.0, 482.40423583984375, 241.84336853027344, 0.0, 0.0, 1.0]
+    t_base_camera:
+      - [0.0002546497853472829, -0.5373063087463379, 0.8433871269226074, 0.11056216061115265]
+      - [-0.9999998807907104, -0.0005337669281288981, -0.0000381160389224533, 0.00009631231660023332]
+      - [0.0004706521867774427, -0.8433870077133179, -0.5373063683509827, 1.4742958545684814]
+      - [0.0, 0.0, 0.0, 1.0]
+  chassis:
+    width: 640
+    height: 480
+    k: [235.3131561279297, 0.0, 318.3318176269531, 0.0, 235.3131561279297, 228.79954528808594, 0.0, 0.0, 1.0]
+    t_base_camera:
+      - [-0.000000000000003280914, 0.342024028301239, 0.9396911859512329, 0.2955525815486908]
+      - [-1.0, 0.0, -0.000000000000003491481, -0.013500132597982883]
+      - [-0.000000000000001194171, -0.9396911859512329, 0.342024028301239, 0.16620858013629913]
+      - [0.0, 0.0, 0.0, 1.0]

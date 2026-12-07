@@ -1,0 +1,11 @@
+﻿# 通用依赖；ROS2/Nav2/厂商消息包由机器人系统提供。
+mcap>=1.2
+numpy>=1.24
+Pillow>=10
+opencv-python-headless>=4.8
+PyYAML>=6
+minio>=7.2
+paramiko>=3.4
+cryptography>=41
+requests>=2.31
+pytest>=8
